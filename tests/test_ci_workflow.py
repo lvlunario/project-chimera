@@ -49,6 +49,18 @@ class CiWorkflowTests(unittest.TestCase):
         workflow = WORKFLOW.read_text(encoding="utf-8")
         self.assertEqual(2, workflow.count("persist-credentials: false"))
 
+    def test_wheel_build_tools_use_exact_reviewed_versions(self):
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+        command = (
+            "run: python -m pip install --disable-pip-version-check "
+            '"packaging==26.4" "setuptools==84.2.1" "wheel==0.48.0"'
+        )
+
+        self.assertEqual(1, workflow.count(command))
+        self.assertNotIn("setuptools>=", workflow)
+        for package in ("packaging", "setuptools", "wheel"):
+            self.assertEqual(1, workflow.count(f'"{package}=='))
+
     def test_supported_python_jobs_run_normal_and_optimized_regressions(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")
         normal = "run: python -m unittest discover -s tests -v"
