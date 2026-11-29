@@ -21,7 +21,7 @@ The 100-developer framing expresses ambition, not actual staffing or throughput.
 | P4 | Verification evidence | Requirement mapping, reproducible JSON/HTML reports, missing-evidence detection | In progress; canonical reports, deterministic handoff, missing-evidence control and exact-candidate preparation implemented; overdue gate disposition pending |
 | P5 | Operator product | API and accessible dashboard; end-to-end acceptance tests | In progress; API/dashboard, investigation views, handoff download, first-focus bypass/contextual run names, automated Chromium controls and operator worksheet implemented; manual-device, screen-reader and operator acceptance pending |
 | P6 | AI assistance | Provider adapter, bounded permissions, evaluation dataset and measured baseline comparison | Planned |
-| P7 | Release | Reproducible deployment, performance results, threat model, demo and operator guide | In progress; release controls implemented and candidate `b6b6878` retained in v4; M4 not achieved/pending at the November 28 18:07 checkpoint, sponsor decision and M5 pending |
+| P7 | Release | Reproducible deployment, performance results, threat model, demo and operator guide | In progress; release controls implemented and candidate `b6b6878` retained in v4; M4 missed/pending after its November 28 baseline closed, sponsor decision pending, M5 at risk |
 
 Prototype delivery target: December 12, 2026 (Asia/Manila). See [dated roadmap](ROADMAP.md).
 This supersedes the original undated plan. Dates are delivery targets; passing evidence and
@@ -45,8 +45,8 @@ AI assistance cannot decide that missing evidence is a passing verification.
 - Avoid paid infrastructure and live hardware operations until separately authorized.
 
 ## Next tasks
-Current direction, November 28: the October 17 M2 exact-candidate disposition is forty-two
-days late. M3 missed its November 7 baseline and is twenty-one days late because no Leo walkthrough,
+Current direction, November 29: the October 17 M2 exact-candidate disposition is forty-three
+days late. M3 missed its November 7 baseline and is twenty-two days late because no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not an engineering blocker and not implied acceptance. The
 [November 2 weekly review](reviews/2026-11-02.md) remains the 25–30 minute runbook, but its
@@ -199,14 +199,22 @@ Python version plus the packet handoff and Chromium controls. The
 [M4 disposition aid](reviews/2026-11-27-m4-disposition-readiness.md) recommends `ready for M4
 review; not approved`; actual observations and authority remain controlling.
 
-The [November 28 gate checkpoint](reviews/2026-11-28-m4-gate-disposition.md) records engineering
-`ready for M4 review` but M4 **not achieved/pending** at 18:07 Asia/Manila because required
-sponsor observations and authority were absent. It is forecast missed if unresolved at day close.
-This is a governance/validation gap, not a failed candidate. M5 December 12 is fourteen days
-away and at risk. Recovery keeps feature scope frozen and November 29–December 12
-reserved for the assisted review, stabilization and acceptance. Record actual observations and
-separate phase/M4 decisions on their real date; do not backdate, infer approval or silently
-replace the nominee.
+The [November 28 gate checkpoint](reviews/2026-11-28-m4-gate-disposition.md) recorded engineering
+`ready for M4 review` but M4 not achieved/pending at 18:07 Asia/Manila. The
+[November 29 reconciliation](reviews/2026-11-29-m5-recovery-plan.md) now records the baseline
+**missed/pending** because required sponsor observations and authority remained absent at day
+close. This is a governance/validation gap, not a failed candidate. M5 December 12 is thirteen
+days away and at risk. Recovery keeps feature scope frozen and starts with the existing assisted
+review; record actual observations and separate phase/M4 decisions on their real date, and do
+not backdate, infer approval or silently replace the nominee.
+
+November 29 CI stabilization, tracked in
+[issue #38](https://github.com/lvlunario/project-chimera/issues/38), pins the hosted wheel-build
+tools without narrowing the public build compatibility floor. Push run 46252471070 and PR run
+46252474850 passed Python 3.11/3.12 normal and optimized suites, exact rehearsal, retained
+lineage, v4 packet materialization, clean-wheel install and Chromium. These pins reduce resolver
+drift but do not provide artifact authenticity, hermetic builds, attestations or an SBOM.
+
 The deterministic P4 handoff work is tracked in
 [issue #20](https://github.com/lvlunario/project-chimera/issues/20).
 [Delegated decisions](reviews/2026-09-22-delegated-decisions.md)
