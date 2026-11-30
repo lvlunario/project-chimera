@@ -76,6 +76,20 @@ vulnerability absence, build authenticity, security certification, residual-risk
 or phase approval. A `must_fix_before_m4` threat makes the control nonzero while retaining its
 record. Independent release review and Leo's M4/M5 decisions remain separate.
 
+### Supplemental CodeQL analysis
+
+The separate Python CodeQL workflow runs the pinned `security-extended` query suite on relevant
+pushes and pull requests with `contents: read` and `security-events: write`, disabled checkout
+credentials, bounded execution and no repository build step. Contract tests lock its triggers,
+language, action identities, permissions and absence of artifact/release/deployment scope.
+Successful analysis uploads SARIF to GitHub code scanning for review; it is not an Actions
+artifact. The weekly schedule becomes active only from the repository's default branch.
+
+A green workflow proves that extraction, queries and result upload completed. It does not prove
+zero vulnerabilities and does not replace alert triage, dependency scanning, penetration testing,
+runner or dependency authentication, security certification, residual-risk acceptance, branch
+protection or Leo's M4/M5 decisions. Static analysis can miss defects and produce false positives.
+
 ## Release-readiness inventory evidence
 
 The fixed `p7-local-prototype-release-readiness-v1` manifest assigns every requirement table

@@ -45,8 +45,8 @@ AI assistance cannot decide that missing evidence is a passing verification.
 - Avoid paid infrastructure and live hardware operations until separately authorized.
 
 ## Next tasks
-Current direction, November 29: the October 17 M2 exact-candidate disposition is forty-three
-days late. M3 missed its November 7 baseline and is twenty-two days late because no Leo walkthrough,
+Current direction, November 30: the October 17 M2 exact-candidate disposition is forty-four
+days late. M3 missed its November 7 baseline and is twenty-three days late because no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not an engineering blocker and not implied acceptance. The
 [November 2 weekly review](reviews/2026-11-02.md) remains the 25–30 minute runbook, but its
@@ -214,6 +214,13 @@ tools without narrowing the public build compatibility floor. Push run 462524710
 46252474850 passed Python 3.11/3.12 normal and optimized suites, exact rehearsal, retained
 lineage, v4 packet materialization, clean-wheel install and Chromium. These pins reduce resolver
 drift but do not provide artifact authenticity, hermetic builds, attestations or an SBOM.
+
+November 30 security stabilization, tracked in
+[issue #39](https://github.com/lvlunario/project-chimera/issues/39), adds pinned Python CodeQL
+`security-extended` analysis with explicit minimum permissions and workflow-contract tests.
+Implementation push/PR runs 46398128359 and 46398138125 completed analysis and SARIF upload;
+standard push/PR runs 46398128097 and 46398138148 passed all existing controls. This is
+supplemental static analysis, not a claim of vulnerability absence or acceptance.
 
 The deterministic P4 handoff work is tracked in
 [issue #20](https://github.com/lvlunario/project-chimera/issues/20).
