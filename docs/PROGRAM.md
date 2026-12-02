@@ -45,8 +45,8 @@ AI assistance cannot decide that missing evidence is a passing verification.
 - Avoid paid infrastructure and live hardware operations until separately authorized.
 
 ## Next tasks
-Current direction, November 30: the October 17 M2 exact-candidate disposition is forty-four
-days late. M3 missed its November 7 baseline and is twenty-three days late because no Leo walkthrough,
+Current direction, December 2: the October 17 M2 exact-candidate disposition is forty-six
+days late. M3 missed its November 7 baseline and is twenty-five days late because no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not an engineering blocker and not implied acceptance. The
 [November 2 weekly review](reviews/2026-11-02.md) remains the 25–30 minute runbook, but its
@@ -221,6 +221,13 @@ November 30 security stabilization, tracked in
 Implementation push/PR runs 46398128359 and 46398138125 completed analysis and SARIF upload;
 standard push/PR runs 46398128097 and 46398138148 passed all existing controls. This is
 supplemental static analysis, not a claim of vulnerability absence or acceptance.
+
+The [December 2 alert triage](reviews/2026-12-02-codeql-alert-triage.md) records four identical
+`py/overly-permissive-file` annotations in test-only `os.open` race wrappers. Commit `3241f62`
+replaces the copied `0o777` default with an omission sentinel, preserving every omitted/explicit
+mode call shape. Fresh push/PR CodeQL and standard matrices passed. Issue #39 remains open only
+until the authenticated alert inventory confirms GitHub has closed the four findings; no zero-alert
+or security-certification claim is inferred.
 
 The deterministic P4 handoff work is tracked in
 [issue #20](https://github.com/lvlunario/project-chimera/issues/20).
