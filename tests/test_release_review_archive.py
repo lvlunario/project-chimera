@@ -22,6 +22,8 @@ from examples import (
     release_threat_model,
 )
 
+_OMITTED_MODE = object()
+
 
 class ReleaseReviewArchiveTests(unittest.TestCase):
     candidate = "a" * 40
@@ -465,7 +467,9 @@ class ReleaseReviewArchiveTests(unittest.TestCase):
             original_open = release_review_archive.os.open
             swapped_parent = False
 
-            def swap_parent_before_open(path, flags, mode=0o777, *, dir_fd=None):
+            def swap_parent_before_open(
+                path, flags, mode=_OMITTED_MODE, *, dir_fd=None
+            ):
                 nonlocal swapped_parent
                 if path == walked_parent.name and not swapped_parent:
                     swapped_parent = True
@@ -473,6 +477,10 @@ class ReleaseReviewArchiveTests(unittest.TestCase):
                     walked_parent.symlink_to(
                         alternate_parent, target_is_directory=True
                     )
+                if mode is _OMITTED_MODE:
+                    if dir_fd is None:
+                        return original_open(path, flags)
+                    return original_open(path, flags, dir_fd=dir_fd)
                 if dir_fd is None:
                     return original_open(path, flags, mode)
                 return original_open(path, flags, mode, dir_fd=dir_fd)
@@ -706,7 +714,9 @@ class ReleaseReviewArchiveTests(unittest.TestCase):
             original_open = release_review_archive.os.open
             swapped_input = False
 
-            def swap_input_parent(path, flags, mode=0o777, *, dir_fd=None):
+            def swap_input_parent(
+                path, flags, mode=_OMITTED_MODE, *, dir_fd=None
+            ):
                 nonlocal swapped_input
                 if path == input_parent.name and not swapped_input:
                     swapped_input = True
@@ -714,6 +724,10 @@ class ReleaseReviewArchiveTests(unittest.TestCase):
                     input_parent.symlink_to(
                         alternate_input, target_is_directory=True
                     )
+                if mode is _OMITTED_MODE:
+                    if dir_fd is None:
+                        return original_open(path, flags)
+                    return original_open(path, flags, dir_fd=dir_fd)
                 if dir_fd is None:
                     return original_open(path, flags, mode)
                 return original_open(path, flags, mode, dir_fd=dir_fd)
