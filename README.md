@@ -15,6 +15,7 @@ entry point; the implementation has not been merged into `main`.
 
 | What you need | Where to go |
 |---|---|
+| See the product and its engineering story in five minutes | [Five-minute portfolio demo](docs/DEMO.md) |
 | Current implementation and installation instructions | [Development README](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/README.md) |
 | Product concepts and operating instructions | [Project manual](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/MANUAL.md) |
 | Deadlines and deliverables | [Roadmap](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/ROADMAP.md) |
@@ -27,7 +28,7 @@ entry point; the implementation has not been merged into `main`.
 | Ongoing changes, test evidence and next steps | [Daily engineering logs](https://github.com/lvlunario/project-chimera/tree/magnum-opus/development/docs/daily) |
 | Requirements and quality approach | [Requirements](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/REQUIREMENTS.md) · [Quality plan](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/QUALITY.md) |
 
-## Progress snapshot — December 2, 2026
+## Progress snapshot — December 4, 2026
 
 The development branch includes:
 
@@ -90,6 +91,8 @@ The development branch includes:
   `setuptools>=77` build compatibility floor.
 - Pinned Python CodeQL `security-extended` analysis on development/main pushes and pull
   requests, with minimum explicit permissions and regression-locked workflow boundaries.
+- A verified five-minute portfolio journey that demonstrates PASS/FAIL evidence, independent
+  handoff inspection, the local dashboard and explicit validation/acceptance boundaries.
 
 The [October 24 implementation evidence](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-10-24.md),
 [October 25 packet-publication record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-10-25.md),
@@ -122,11 +125,12 @@ the [November 27 hosted-handoff record](https://github.com/lvlunario/project-chi
 the [November 28 M4 gate record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-11-28.md),
 the [November 29 recovery record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-11-29.md),
 the [November 30 security-stabilization record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-11-30.md),
-and the [December 2 CodeQL triage record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-02.md)
+the [December 2 CodeQL triage record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-02.md),
+and the [December 4 five-minute-demo record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-04.md)
 record candidate-specific local, independent and hosted results. Do not infer a new
 candidate's status from an earlier successful run.
 
-**Acceptance state — December 2:** P0 scope (D-001–003) is approved by delegation.
+**Acceptance state — December 4:** P0 scope (D-001–003) is approved by delegation.
 P1 and P2 are conditionally accepted for continued development under the
 [delegated decision record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/reviews/2026-09-22-delegated-decisions.md). Leo's personal walkthroughs remain unperformed;
 final product validation remains open. P3/P4/P5 remain in progress; P7 release preparation
@@ -144,7 +148,7 @@ head adds NOMINATE-008/009 and REHEARSAL-006 and is not a new nominee. Exact can
 `9edce78` remain truthful historical nomination evidence. Current candidate `b6b6878` passed
 its hosted matrices, fresh detached rehearsal and portable archive inspection and is
 separately retained in v4. No M4, M5 or acceptance is granted. The October 17 M2 exact-candidate
-disposition is forty-six days late. M3 missed its November 7 baseline and is twenty-five days late: the
+disposition is forty-eight days late. M3 missed its November 7 baseline and is twenty-seven days late: the
 engineering features and review inputs are verified, but
 no Leo walkthrough or P3/P4/P5 disposition is recorded. The November 2 packet is retained as a
 runbook, but its pinned candidate is historical; use the latest explicitly published full
