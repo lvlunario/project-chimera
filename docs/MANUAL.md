@@ -308,6 +308,22 @@ through evidence reload. A trap removes temporary files.
 The offline build step requires Python 3.11+ and local setuptools 77+; the script
 checks both first and reports a direct error when the prerequisite is unavailable.
 
+### Versioned installed-runtime surface
+
+The clean-install control also verifies the built wheel against
+[`runtime-surface-v1.json`](runtime-surface-v1.json). The contract fixes the one packaged
+namespace, 18 Python module files, two console commands, zero package data, zero runtime
+dependencies and the ordered public `chimera.__all__` surface. A standard-library verifier
+rejects unsafe or symbolic ZIP members, missing or extra files, changed metadata or entry
+points, non-pure tags, and incomplete or incorrect `RECORD` hashes and sizes. The installed
+environment independently rediscovers the modules, entry points and public names.
+
+This is an allowlist and packaging-drift control. It does not promise semantic-version API
+stability, byte-for-byte reproducible wheels, build provenance, signing, attestation,
+malicious-builder resistance or dependency-vulnerability analysis. The contract must change
+through review when an intentional installed surface changes; passing it does not authorize a
+release.
+
 This check does not prove every platform or declared interpreter works. Python 3.11
 and 3.12 CI is verified for the commits cited below; new commits need their own evidence.
 The first local run used Linux/Python 3.12.14. It also

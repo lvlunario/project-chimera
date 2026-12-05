@@ -41,6 +41,9 @@ if [[ ${#WHEELS[@]} -ne 1 ]]; then
   exit 1
 fi
 
+python "$ROOT/scripts/verify_runtime_surface.py" \
+  "${WHEELS[0]}" "$ROOT/docs/runtime-surface-v1.json"
+
 python -m venv "$WORK/venv"
 "$WORK/venv/bin/python" -m pip install \
   --disable-pip-version-check \
@@ -49,10 +52,14 @@ python -m venv "$WORK/venv"
   "${WHEELS[0]}"
 
 cd "$WORK/outside"
-CHIMERA_SOURCE_ROOT="$ROOT" "$WORK/venv/bin/python" - <<'PY'
+CHIMERA_SOURCE_ROOT="$ROOT" \
+CHIMERA_SURFACE_CONTRACT="$ROOT/docs/runtime-surface-v1.json" \
+"$WORK/venv/bin/python" - <<'PY'
 from importlib.metadata import distribution, version
 from pathlib import Path
+import json
 import os
+import pkgutil
 
 import chimera
 from chimera import RequirementBindings, RunEvidence, Task, assess_requirements, run_with_evidence
@@ -69,12 +76,32 @@ if metadata["Requires-Python"] != ">=3.11":
 if list(distribution("project-chimera").requires or []):
     raise SystemExit("Unexpected runtime dependency")
 
+contract = json.loads(
+    Path(os.environ["CHIMERA_SURFACE_CONTRACT"]).read_text(encoding="utf-8")
+)
+installed_modules = {"__init__", *(item.name for item in pkgutil.iter_modules(chimera.__path__))}
+if installed_modules != set(contract["package"]["modules"]):
+    raise SystemExit("Installed module surface mismatch")
+console_scripts = {
+    item.name: item.value for item in distribution("project-chimera").entry_points
+    if item.group == "console_scripts"
+}
+if console_scripts != contract["console_scripts"]:
+    raise SystemExit("Installed console-script surface mismatch")
+if list(chimera.__all__) != contract["public_api"]:
+    raise SystemExit("Installed public API surface mismatch")
+if len(chimera.__all__) != len(set(chimera.__all__)):
+    raise SystemExit("Installed public API contains a duplicate")
+if not all(hasattr(chimera, name) for name in chimera.__all__):
+    raise SystemExit("Installed public API contains an unresolved name")
+
 evidence = run_with_evidence([Task("installed-api", lambda: "available")])
 reopened = RunEvidence.from_json(evidence.to_json())
 if reopened.to_dict()["tasks"][0]["value"] != "available":
     raise SystemExit("Installed public API round trip failed")
 print(f"installed-version: {version('project-chimera')}")
 print(f"installed-module: {module_path}")
+print("installed-surface: modules, entry points and public API match v1")
 print("installed-api: evidence round trip passed")
 checks = run_with_evidence([Task("boolean-check", lambda: False)])
 bindings = RequirementBindings.from_mapping({"R1": "boolean-check"})
