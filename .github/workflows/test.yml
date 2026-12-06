@@ -46,6 +46,9 @@ jobs:
       - name: Run optimized regression suite
         run: python -O -m unittest discover -s tests -v
 
+      - name: Verify same-toolchain wheel repeatability
+        run: python scripts/verify_reproducible_wheel.py
+
       - name: Prepare and inspect exact M4 review rehearsal
         run: |
           CANDIDATE_SHA=$(git rev-parse HEAD)

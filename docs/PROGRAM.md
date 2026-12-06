@@ -45,8 +45,8 @@ AI assistance cannot decide that missing evidence is a passing verification.
 - Avoid paid infrastructure and live hardware operations until separately authorized.
 
 ## Next tasks
-Current direction, December 2: the October 17 M2 exact-candidate disposition is forty-six
-days late. M3 missed its November 7 baseline and is twenty-five days late because no Leo walkthrough,
+Current direction, December 6: the October 17 M2 exact-candidate disposition is fifty
+days late. M3 missed its November 7 baseline and is twenty-nine days late because no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not an engineering blocker and not implied acceptance. The
 [November 2 weekly review](reviews/2026-11-02.md) remains the 25–30 minute runbook, but its

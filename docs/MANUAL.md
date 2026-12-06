@@ -319,7 +319,7 @@ points, non-pure tags, and incomplete or incorrect `RECORD` hashes and sizes. Th
 environment independently rediscovers the modules, entry points and public names.
 
 This is an allowlist and packaging-drift control. It does not promise semantic-version API
-stability, byte-for-byte reproducible wheels, build provenance, signing, attestation,
+stability, universal byte-for-byte reproducible wheels, build provenance, signing, attestation,
 malicious-builder resistance or dependency-vulnerability analysis. The contract must change
 through review when an intentional installed surface changes; passing it does not authorize a
 release.
@@ -327,8 +327,31 @@ release.
 This check does not prove every platform or declared interpreter works. Python 3.11
 and 3.12 CI is verified for the commits cited below; new commits need their own evidence.
 The first local run used Linux/Python 3.12.14. It also
-does not sign the wheel, create a reproducible byte-for-byte build, publish a release,
+does not sign the wheel, publish a release,
 or protect against a malicious checkout/build backend.
+
+### Same-toolchain wheel repeatability
+
+Maintainers can run the bounded paired-build control after installing the exact build-tool
+versions declared in [`reproducible-wheel-v1.json`](reproducible-wheel-v1.json):
+
+```bash
+python scripts/verify_reproducible_wheel.py
+```
+
+The control copies only the declared packaging inputs into two temporary roots, proves their
+bytes match, deliberately assigns different source mtimes and Python hash seeds, and builds in
+separate processes and output directories. Both builds fix `SOURCE_DATE_EPOCH`, locale,
+timezone and umask; use the same interpreter and exact `packaging`, `setuptools` and `wheel`
+versions; and permit no index, dependency, cache or isolated-build resolution. Each output must
+independently match the installed-runtime contract before the verifier compares its filename,
+size, SHA-256 and complete bytes. Every wheel member must carry the fixed epoch timestamp.
+
+This proves the contract's narrow `same-source-same-host-interpreter-pinned-toolchain` claim.
+It does not prove equality across operating systems, architectures, Python patch versions,
+different build tools or future runner images. It creates no provenance, signature, attestation,
+SBOM, dependency audit or malicious-builder defense, and it does not make the earlier network
+installation of the pinned tools hermetic or authentic. No wheel is retained or published.
 
 ### Teaching note for Leo
 
@@ -343,8 +366,9 @@ gate failed—core execution or packaging—and why should P1 remain open?
 ## Continuous integration
 
 The GitHub Actions `test` workflow is intended to run two independent Linux jobs:
-Python 3.11 and Python 3.12. Each runs the full regression suite followed by the
-isolated wheel-install verification. The workflow never deploys or publishes Chimera.
+Python 3.11 and Python 3.12. Each runs the full regression suite, the paired wheel-repeatability
+control and the isolated wheel-install verification. The workflow never deploys, uploads or
+publishes Chimera.
 
 The repository grants only read access. Checkout credentials are not retained, jobs
 time out after ten minutes, and newer work on the same branch cancels obsolete work.

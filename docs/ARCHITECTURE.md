@@ -1,5 +1,30 @@
 # Architecture decision 0001: deterministic core first
 
+## Decision 0039: prove wheel byte repeatability only inside one pinned build context
+
+December 6, 2026. Bounded P7 stabilization increment; no candidate, phase, release or
+acceptance claim.
+
+Build the same approved packaging inputs twice in separate temporary source and output roots.
+Deliberately give the copies different source mtimes and Python hash seeds while fixing
+`SOURCE_DATE_EPOCH`, locale, timezone, umask, interpreter and the existing exact
+`packaging`/`setuptools`/`wheel` versions. Disable index, dependency, cache and build-isolation
+resolution during each build. Require byte-identical copied inputs, the same wheel filename,
+size, SHA-256 and bytes, the fixed timestamp on every ZIP member, and the complete v1 runtime
+surface on both outputs. Run the control independently in each supported Python CI job and
+retain no runner artifact.
+
+The claim is intentionally `same-source-same-host-interpreter-pinned-toolchain`. It is not a
+cross-platform, cross-interpreter or rebuild-from-internet guarantee and supplies no provenance,
+signature, attestation, SBOM, malicious-builder resistance or package-index authenticity.
+GitHub runner images, action execution, Python downloads, pip and the network installation of
+the pinned build tools remain external inputs under RISK-009.
+
+Tradeoffs: a release reviewer now gets direct evidence that uncontrolled source timestamps and
+hash randomization do not change the wheel in each tested job. The paired build adds CI time and
+deliberately stops short of a broader reproducible-build claim that the present infrastructure
+cannot support truthfully.
+
 ## Decision 0038: materialize the validated review packet, not the outer archive
 
 November 24, 2026. Bounded M4 handoff stabilization; no candidate, phase, release or

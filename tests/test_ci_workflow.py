@@ -70,6 +70,20 @@ class CiWorkflowTests(unittest.TestCase):
         self.assertEqual(1, workflow.count(optimized))
         self.assertLess(workflow.index(normal), workflow.index(optimized))
 
+    def test_repeatability_gate_runs_after_regressions_and_before_clean_install(self):
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+        tools = "Prepare offline wheel build tools"
+        optimized = "run: python -O -m unittest discover -s tests -v"
+        repeatability = "run: python scripts/verify_reproducible_wheel.py"
+        clean_install = "run: scripts/verify_clean_install.sh"
+
+        for expected in (tools, optimized, repeatability, clean_install):
+            self.assertEqual(1, workflow.count(expected), expected)
+        self.assertLess(workflow.index(tools), workflow.index(repeatability))
+        self.assertLess(workflow.index(optimized), workflow.index(repeatability))
+        self.assertLess(workflow.index(repeatability), workflow.index(clean_install))
+        self.assertNotIn("actions/upload-artifact", workflow)
+
     def test_retained_m4_packet_materialization_is_ordered_and_runner_temporary(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")
         lineage = "run: python -B -m examples.release_candidate_nomination inspect-retained"
