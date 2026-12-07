@@ -8,10 +8,10 @@ remain unperformed. Original dates below are unchanged; M0's scope decision was 
 September 22, three days after its September 19 target. Downstream forecasts
 remain October 3/17, November 7/28 and December 12 with no baseline movement.
 
-## Status update — December 6, 2026
+## Status update — December 7, 2026
 
-The October 17 M2 baseline was missed by fifty days. M3 November 7 is **missed and red,
-twenty-nine days late**. The engineering vertical, acceptance-preparation workspace, read-only
+The October 17 M2 baseline was missed by fifty-one days. M3 November 7 is **missed and red,
+thirty days late**. The engineering vertical, acceptance-preparation workspace, read-only
 dashboard and evidence controls are implemented and verified, but no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not a change to the original baseline. Recovery remains: freeze feature scope,
@@ -134,7 +134,7 @@ release-control job. The separate disposition aid recommends `ready for M4 revie
 
 The November 28 baseline closed without the required sponsor observations or authority. M4 is
 therefore **missed/pending** as of the November 29 reconciliation; it is not a failed candidate
-and not approved. The baseline has not moved. M5 December 12 is six days away and at risk;
+and not approved. The baseline has not moved. M5 December 12 is five days away and at risk;
 use the remaining window for the assisted review, critical correction only if observed,
 stabilization and acceptance.
 
@@ -164,6 +164,12 @@ build in each supported Python job: byte-identical sources with deliberately div
 hash seeds must produce the same runtime-surface-valid wheel filename, size, SHA-256 and bytes
 under one pinned host/interpreter/toolchain context. This is bounded repeatability evidence, not
 cross-platform reproducibility, provenance, signing, attestation, SBOM generation or authority.
+
+December 7 replaces the standard Python matrix's moving `ubuntu-latest` alias with the explicit
+Ubuntu 24.04 generation already used by the browser and CodeQL jobs, then regression-locks both
+standard-workflow jobs. This closes one demonstrated major-version drift path; the hosted image
+and tool acquisition remain mutable external inputs and no immutable-image or supply-chain
+certification claim is made.
 
 Candidate-bound changes still require a new candidate rehearsal, hosted evidence, retained
 archive and superseding nomination. Automation cannot substitute for human acceptance.

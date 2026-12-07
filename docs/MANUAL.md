@@ -370,6 +370,12 @@ Python 3.11 and Python 3.12. Each runs the full regression suite, the paired whe
 control and the isolated wheel-install verification. The workflow never deploys, uploads or
 publishes Chimera.
 
+Both the Python matrix and Chromium journey use the explicit `ubuntu-24.04` runner generation;
+CodeQL uses the same generation in its separate workflow. A repository regression requires both
+standard-workflow jobs to retain that label and rejects the moving `ubuntu-latest` alias. This
+prevents an unreviewed major-generation migration, not in-place image updates: GitHub-hosted
+Ubuntu 24.04, Python downloads and network-installed tools remain mutable external inputs.
+
 The repository grants only read access. Checkout credentials are not retained, jobs
 time out after ten minutes, and newer work on the same branch cancels obsolete work.
 Official checkout and Python-setup actions are pinned to exact commits rather than

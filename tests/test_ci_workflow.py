@@ -23,6 +23,12 @@ USES_LINE = re.compile(
 
 
 class CiWorkflowTests(unittest.TestCase):
+    def test_jobs_pin_the_reviewed_runner_generation(self):
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+
+        self.assertEqual(2, workflow.count("runs-on: ubuntu-24.04"))
+        self.assertNotIn("ubuntu-latest", workflow)
+
     def test_official_actions_use_reviewed_node24_release_pins(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")
         observed = []

@@ -1,5 +1,26 @@
 # Architecture decision 0001: deterministic core first
 
+## Decision 0040: pin the hosted runner generation without claiming an immutable image
+
+December 7, 2026. Bounded M5 CI-stability increment; no product, candidate, phase, release or
+acceptance claim.
+
+Run both standard-workflow jobs on the explicit `ubuntu-24.04` label, matching the existing
+Chromium and CodeQL jobs, and regression-lock the two-job boundary while forbidding
+`ubuntu-latest`. The moving alias previously advanced the browser job to an unsupported Ubuntu
+26.04 image; an explicit generation prevents that major-version transition from recurring
+silently in the principal Python matrix.
+
+This pins only the runner OS generation. GitHub can revise the Ubuntu 24.04 image in place, and
+the workflow still depends on hosted infrastructure, pinned action execution, setup-python
+downloads, pip and network acquisition of exact build tools. It is not an image digest, hermetic
+environment, provenance statement, signature, attestation, SBOM or supply-chain certification.
+
+Tradeoffs: all hosted jobs now share one declared OS generation and a demonstrated source of
+major-version drift is removed. Maintenance must intentionally advance the label and its
+contract test when the project adopts a later generation; finer-grained image identity remains
+outside the current no-paid-infrastructure prototype.
+
 ## Decision 0039: prove wheel byte repeatability only inside one pinned build context
 
 December 6, 2026. Bounded P7 stabilization increment; no candidate, phase, release or
