@@ -16,6 +16,7 @@ entry point; the implementation has not been merged into `main`.
 | What you need | Where to go |
 |---|---|
 | See the product and its engineering story in five minutes | [Five-minute portfolio demo](docs/DEMO.md) |
+| Make the current candidate-path decision | [M5 executive decision brief](docs/reviews/2026-12-08-m5-executive-decision-brief.md) |
 | Current implementation and installation instructions | [Development README](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/README.md) |
 | Product concepts and operating instructions | [Project manual](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/MANUAL.md) |
 | Deadlines and deliverables | [Roadmap](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/ROADMAP.md) |
@@ -28,7 +29,7 @@ entry point; the implementation has not been merged into `main`.
 | Ongoing changes, test evidence and next steps | [Daily engineering logs](https://github.com/lvlunario/project-chimera/tree/magnum-opus/development/docs/daily) |
 | Requirements and quality approach | [Requirements](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/REQUIREMENTS.md) · [Quality plan](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/QUALITY.md) |
 
-## Progress snapshot — December 7, 2026
+## Progress snapshot — December 8, 2026
 
 The development branch includes:
 
@@ -99,6 +100,8 @@ The development branch includes:
   pinned-toolchain wheel byte repeatability across distinct roots, mtimes and hash seeds.
 - An explicit Ubuntu 24.04 generation for every hosted test and CodeQL job, with a contract test
   that prevents the moving `ubuntu-latest` alias from silently returning.
+- A tested M5 executive decision brief that distinguishes retained v4 from later program-head
+  hardening and preserves every sponsor decision as pending until actually recorded.
 
 The [October 24 implementation evidence](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-10-24.md),
 [October 25 packet-publication record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-10-25.md),
@@ -135,11 +138,12 @@ the [December 2 CodeQL triage record](https://github.com/lvlunario/project-chime
 the [December 4 five-minute-demo record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-04.md),
 the [December 5 runtime-surface record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-05.md),
 the [December 6 paired-build record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-06.md),
-and the [December 7 runner-generation record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-07.md)
+the [December 7 runner-generation record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-07.md),
+and the [December 8 executive-decision record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-08.md)
 record candidate-specific local, independent and hosted results. Do not infer a new
 candidate's status from an earlier successful run.
 
-**Acceptance state — December 7:** P0 scope (D-001–003) is approved by delegation.
+**Acceptance state — December 8:** P0 scope (D-001–003) is approved by delegation.
 P1 and P2 are conditionally accepted for continued development under the
 [delegated decision record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/reviews/2026-09-22-delegated-decisions.md). Leo's personal walkthroughs remain unperformed;
 final product validation remains open. P3/P4/P5 remain in progress; P7 release preparation
@@ -158,7 +162,7 @@ head adds NOMINATE-008/009 and REHEARSAL-006 and is not a new nominee. Exact can
 `9edce78` remain truthful historical nomination evidence. Current candidate `b6b6878` passed
 its hosted matrices, fresh detached rehearsal and portable archive inspection and is
 separately retained in v4. No M4, M5 or acceptance is granted. The October 17 M2 exact-candidate
-disposition is fifty-one days late. M3 missed its November 7 baseline and is thirty days late: the
+disposition is fifty-two days late. M3 missed its November 7 baseline and is thirty-one days late: the
 engineering features and review inputs are verified, but
 no Leo walkthrough or P3/P4/P5 disposition is recorded. The November 2 packet is retained as a
 runbook, but its pinned candidate is historical; use the latest explicitly published full

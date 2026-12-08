@@ -8,10 +8,10 @@ remain unperformed. Original dates below are unchanged; M0's scope decision was 
 September 22, three days after its September 19 target. Downstream forecasts
 remain October 3/17, November 7/28 and December 12 with no baseline movement.
 
-## Status update — December 7, 2026
+## Status update — December 8, 2026
 
-The October 17 M2 baseline was missed by fifty-one days. M3 November 7 is **missed and red,
-thirty days late**. The engineering vertical, acceptance-preparation workspace, read-only
+The October 17 M2 baseline was missed by fifty-two days. M3 November 7 is **missed and red,
+thirty-one days late**. The engineering vertical, acceptance-preparation workspace, read-only
 dashboard and evidence controls are implemented and verified, but no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not a change to the original baseline. Recovery remains: freeze feature scope,
@@ -134,7 +134,7 @@ release-control job. The separate disposition aid recommends `ready for M4 revie
 
 The November 28 baseline closed without the required sponsor observations or authority. M4 is
 therefore **missed/pending** as of the November 29 reconciliation; it is not a failed candidate
-and not approved. The baseline has not moved. M5 December 12 is five days away and at risk;
+and not approved. The baseline has not moved. M5 December 12 is four days away and at risk;
 use the remaining window for the assisted review, critical correction only if observed,
 stabilization and acceptance.
 
@@ -170,6 +170,12 @@ Ubuntu 24.04 generation already used by the browser and CodeQL jobs, then regres
 standard-workflow jobs. This closes one demonstrated major-version drift path; the hosted image
 and tool acquisition remain mutable external inputs and no immutable-image or supply-chain
 certification claim is made.
+
+December 8 consolidates the current candidate-path decision into one tested 10–15 minute
+[executive brief](reviews/2026-12-08-m5-executive-decision-brief.md). It distinguishes retained
+v4 from Dec. 2–7 program-head hardening, offers review, supersede or defer paths, and preserves
+every human observation and phase/gate decision as pending. It is a governance aid, not a new
+candidate, walkthrough, approval, baseline change or release action.
 
 Candidate-bound changes still require a new candidate rehearsal, hosted evidence, retained
 archive and superseding nomination. Automation cannot substitute for human acceptance.

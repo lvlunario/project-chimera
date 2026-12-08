@@ -45,8 +45,8 @@ AI assistance cannot decide that missing evidence is a passing verification.
 - Avoid paid infrastructure and live hardware operations until separately authorized.
 
 ## Next tasks
-Current direction, December 7: the October 17 M2 exact-candidate disposition is fifty-one
-days late. M3 missed its November 7 baseline and is thirty days late because no Leo walkthrough,
+Current direction, December 8: the October 17 M2 exact-candidate disposition is fifty-two
+days late. M3 missed its November 7 baseline and is thirty-one days late because no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not an engineering blocker and not implied acceptance. The
 [November 2 weekly review](reviews/2026-11-02.md) remains the 25–30 minute runbook, but its
@@ -228,6 +228,13 @@ December 7 CI stabilization, tracked in
 CodeQL. A workflow-contract regression locks both standard jobs to that label. This prevents a
 silent major-generation migration; it does not make the hosted image immutable or provide
 hermeticity, provenance, signing, attestation or an SBOM.
+
+The [December 8 M5 executive decision brief](reviews/2026-12-08-m5-executive-decision-brief.md),
+tracked in [issue #44](https://github.com/lvlunario/project-chimera/issues/44), reconciles exact
+retained nominee `b6b6878…178671` with the later verified program head without silently
+superseding it. The 10–15 minute governance triage offers review-v4, generate-a-new-candidate or
+defer paths while leaving every sponsor observation and decision pending. It does not replace the
+full M4 walkthrough or create merge, tag, release or deployment authority.
 
 The [December 2 alert triage](reviews/2026-12-02-codeql-alert-triage.md) records four identical
 `py/overly-permissive-file` annotations in test-only `os.open` race wrappers. Commit `3241f62`
