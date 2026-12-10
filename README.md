@@ -17,6 +17,7 @@ entry point; the implementation has not been merged into `main`.
 |---|---|
 | See the product and its engineering story in five minutes | [Five-minute portfolio demo](docs/DEMO.md) |
 | Make the current candidate-path decision | [M5 executive decision brief](docs/reviews/2026-12-08-m5-executive-decision-brief.md) |
+| Run and record final acceptance after valid M4 approval | [M5 acceptance session](docs/reviews/2026-12-09-m5-acceptance-session.md) |
 | Current implementation and installation instructions | [Development README](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/README.md) |
 | Product concepts and operating instructions | [Project manual](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/MANUAL.md) |
 | Deadlines and deliverables | [Roadmap](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/ROADMAP.md) |
@@ -29,7 +30,7 @@ entry point; the implementation has not been merged into `main`.
 | Ongoing changes, test evidence and next steps | [Daily engineering logs](https://github.com/lvlunario/project-chimera/tree/magnum-opus/development/docs/daily) |
 | Requirements and quality approach | [Requirements](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/REQUIREMENTS.md) · [Quality plan](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/QUALITY.md) |
 
-## Progress snapshot — December 8, 2026
+## Progress snapshot — December 9, 2026
 
 The development branch includes:
 
@@ -102,6 +103,8 @@ The development branch includes:
   that prevents the moving `ubuntu-latest` alias from silently returning.
 - A tested M5 executive decision brief that distinguishes retained v4 from later program-head
   hardening and preserves every sponsor decision as pending until actually recorded.
+- A fail-closed M5 sponsor-record validator and candidate-gated acceptance session that reject
+  contradictory authority, incomplete scenarios and silent candidate substitution.
 
 The [October 24 implementation evidence](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-10-24.md),
 [October 25 packet-publication record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-10-25.md),
@@ -139,11 +142,12 @@ the [December 4 five-minute-demo record](https://github.com/lvlunario/project-ch
 the [December 5 runtime-surface record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-05.md),
 the [December 6 paired-build record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-06.md),
 the [December 7 runner-generation record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-07.md),
-and the [December 8 executive-decision record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-08.md)
+the [December 8 executive-decision record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-08.md),
+and the [December 9 decision-integrity record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-09.md)
 record candidate-specific local, independent and hosted results. Do not infer a new
 candidate's status from an earlier successful run.
 
-**Acceptance state — December 8:** P0 scope (D-001–003) is approved by delegation.
+**Acceptance state — December 9:** P0 scope (D-001–003) is approved by delegation.
 P1 and P2 are conditionally accepted for continued development under the
 [delegated decision record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/reviews/2026-09-22-delegated-decisions.md). Leo's personal walkthroughs remain unperformed;
 final product validation remains open. P3/P4/P5 remain in progress; P7 release preparation

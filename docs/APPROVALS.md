@@ -205,6 +205,13 @@ inferred approval.
 
 ### M5: prototype acceptance
 
+Activate the tested [M5 acceptance session](reviews/2026-12-09-m5-acceptance-session.md) only
+after an exact candidate is selected and M4 is approved or approved with conditions. Prepare and
+inspect the versioned [pending decision record](m5-decision-record-v1.json) with
+`python -m examples.m5_decision_record`. The inspector rejects inconsistent candidate, gate,
+observation and scenario states; a valid record still does not authenticate the reviewer or grant
+authority by itself.
+
 - [ ] Repeat the passing, failing, malformed-input, recovery and report-handoff scenarios
       against the exact release candidate and retain the results.
 - [ ] Verify fixes and confirm there are no unresolved critical acceptance failures.

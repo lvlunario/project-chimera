@@ -1,5 +1,23 @@
 # Architecture decision 0001: deterministic core first
 
+## Decision 0041: validate decision-record coherence without creating authority
+
+December 9, 2026. Bounded M5 decision-integrity increment; no candidate, observation, phase,
+release or acceptance claim.
+
+Represent the final sponsor record as exact versioned JSON and validate candidate identity,
+review metadata, scenario evidence and gate transitions before treating the record as coherent.
+Retained v4 is accepted only under its exact nomination identity; a successor requires a
+distinct full SHA and nomination reference. M5 acceptance fails closed unless M4 and required
+phase/risk decisions permit it, all required human observations occurred, every final scenario
+passed and conditional decisions have owned actions.
+
+The canonical semantic SHA-256 identifies normalized record meaning. It is not a signature,
+trusted timestamp, reviewer authentication, source-measurement attestation or grant of authority.
+The validator never selects a candidate or performs a decision, and it cannot merge, tag,
+release or deploy. Tradeoff: strict version-1 fields require an intentional schema revision for
+future decision shapes, but prevent permissive parsing from laundering contradictory authority.
+
 ## Decision 0040: pin the hosted runner generation without claiming an immutable image
 
 December 7, 2026. Bounded M5 CI-stability increment; no product, candidate, phase, release or

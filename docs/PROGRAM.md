@@ -45,8 +45,8 @@ AI assistance cannot decide that missing evidence is a passing verification.
 - Avoid paid infrastructure and live hardware operations until separately authorized.
 
 ## Next tasks
-Current direction, December 8: the October 17 M2 exact-candidate disposition is fifty-two
-days late. M3 missed its November 7 baseline and is thirty-one days late because no Leo walkthrough,
+Current direction, December 9: the October 17 M2 exact-candidate disposition is fifty-three
+days late. M3 missed its November 7 baseline and is thirty-two days late because no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not an engineering blocker and not implied acceptance. The
 [November 2 weekly review](reviews/2026-11-02.md) remains the 25–30 minute runbook, but its
@@ -235,6 +235,13 @@ retained nominee `b6b6878…178671` with the later verified program head without
 superseding it. The 10–15 minute governance triage offers review-v4, generate-a-new-candidate or
 defer paths while leaving every sponsor observation and decision pending. It does not replace the
 full M4 walkthrough or create merge, tag, release or deployment authority.
+
+The [December 9 M5 acceptance session](reviews/2026-12-09-m5-acceptance-session.md), tracked in
+[issue #45](https://github.com/lvlunario/project-chimera/issues/45), adds a versioned pending
+[sponsor record](m5-decision-record-v1.json) and fail-closed inspector. It blocks candidate
+substitution, incomplete M4-to-M5 transitions and acceptance with missing scenarios while
+preserving every current decision as pending. Record coherence is not sponsor authentication,
+trusted time, acceptance, release or deployment authority.
 
 The [December 2 alert triage](reviews/2026-12-02-codeql-alert-triage.md) records four identical
 `py/overly-permissive-file` annotations in test-only `os.open` race wrappers. Commit `3241f62`

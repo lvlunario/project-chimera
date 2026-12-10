@@ -960,6 +960,29 @@ checks the instruments, samples and sealed evidence, while the blank worksheet p
 the questions only you or another actual operator can answer: Was the journey understandable,
 what was confusing, and is the result acceptable for the phase?
 
+### M5 sponsor decision-record validation
+
+Use the [M5 acceptance session](reviews/2026-12-09-m5-acceptance-session.md) only after an exact
+candidate is selected and M4 is approved or approved with conditions. Create a new private record
+outside the repository; existing and symbolic-link outputs are refused:
+
+```bash
+python -m examples.m5_decision_record prepare /tmp/chimera-m5-decision.json
+python -m examples.m5_decision_record inspect /tmp/chimera-m5-decision.json
+```
+
+The initial record is intentionally all pending/not performed. Version 1 has exact fields for
+candidate choice, reviewer context, three human observations, nine final scenarios, D-004–006,
+P3/P4/P5, residual risk, M4/M5 and owned conditional actions. Performed scenarios require an
+evidence reference and SHA-256. The inspector fails closed on unknown fields, permissive type
+coercion, naïve timestamps, candidate substitution, missing review context, inconsistent gates,
+unperformed acceptance scenarios and conditional decisions without an owner/date.
+
+The printed semantic SHA-256 identifies canonical JSON meaning, not the original whitespace. It
+does not authenticate Leo, establish trusted time, sign evidence, accept risk or authorize a tag,
+release or deployment. Preserve the actual response and supporting evidence separately; do not
+commit sensitive personal data merely to use the validator.
+
 ### P7 local-prototype performance baseline
 
 From an exact clean candidate checkout, write the machine-readable result outside the

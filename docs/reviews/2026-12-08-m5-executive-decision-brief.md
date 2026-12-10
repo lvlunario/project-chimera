@@ -65,6 +65,11 @@ that later controls belong to v4.
 4. **Up to five minutes — choose the next path.** Record one choice and schedule or perform the
    corresponding full review. Do not fill phase or gate decisions without actual observation.
 
+After a candidate is selected and M4 is validly approved, use the tested
+[M5 acceptance session](2026-12-09-m5-acceptance-session.md) and fail-closed
+[pending decision record](../m5-decision-record-v1.json). Record validation prevents
+contradictory state; it does not supply the missing human decision.
+
 ## Sponsor decision record
 
 Reviewer/participants: pending
