@@ -331,6 +331,7 @@ class M5DecisionRecordTests(unittest.TestCase):
             with patch.object(record, "_entry_matches", side_effect=replace_once):
                 with self.assertRaises(record.DecisionRecordError):
                     record.load_record(path)
+            self.assertTrue(replaced)
 
     @unittest.skipIf(os.name == "nt", "descriptor-relative replacement test requires POSIX")
     def test_prepare_detects_replacement_without_unlinking_other_file(self):

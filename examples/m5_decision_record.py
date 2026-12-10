@@ -426,12 +426,15 @@ def load_record(path_value: str | Path) -> dict[str, Any]:
             if info.st_size > MAX_RECORD_BYTES:
                 raise DecisionRecordError("record exceeds the 64 KiB limit")
             content = stream.read(MAX_RECORD_BYTES + 1)
+            # Keep the original descriptor open through the directory-entry check.
+            # On POSIX, an unlinked inode cannot be reused while this reference is
+            # live; closing it first made replacement detection filesystem-dependent.
+            if not _entry_matches(parent_descriptor, path.name, identity) or not _parent_matches(
+                path, parent_identity
+            ):
+                raise DecisionRecordError("record path changed while it was read")
         if len(content) > MAX_RECORD_BYTES:
             raise DecisionRecordError("record exceeds the 64 KiB limit")
-        if not _entry_matches(parent_descriptor, path.name, identity) or not _parent_matches(
-            path, parent_identity
-        ):
-            raise DecisionRecordError("record path changed while it was read")
     except OSError as exc:
         raise DecisionRecordError(f"record is unavailable: {path}") from exc
     finally:
