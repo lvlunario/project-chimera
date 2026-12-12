@@ -1350,6 +1350,26 @@ Teaching note for Leo: nomination is placing an exact sealed binder on the revie
 signing its approval page. The SHA prevents the implementation from moving silently; your
 M4 decision still determines whether it may enter final acceptance testing.
 
+### Two-root M5 session preflight
+
+The [M5 session](reviews/2026-12-09-m5-acceptance-session.md) deliberately separates the current
+program-control checkout from the exact candidate. Never switch the control checkout to retained
+v4: that older candidate does not contain the newer decision validator. Keep the private decision
+record outside both Git roots, select the exact candidate with complete review context, and run:
+
+```bash
+(cd "$CONTROL_ROOT" && python -m examples.m5_decision_record preflight \
+  "$DECISION_RECORD" --control-root "$CONTROL_ROOT" \
+  --candidate-root "$CANDIDATE_ROOT")
+```
+
+`observation_ready` permits the pre-M4 human exercise, not M5 acceptance. After actual
+observations and prerequisite dispositions, coherent M4 approval advances to
+`m5_scenario_ready`; all passing final scenarios advance to `m5_disposition_ready`. A final
+response produces `disposition_recorded`, which may still mean request changes or defer. Every
+conditional disposition must be named in an owned action's `decision_ids`. Preflight writes
+nothing and creates no observation, decision, tag, release or deployment.
+
 The current corrected program record is
 [`docs/m4-candidate-nomination-v4.json`](m4-candidate-nomination-v4.json). It names exact
 candidate `b6b6878a3c4fdc700683508a19b5a5bc2e178671`, binds successful connected push run

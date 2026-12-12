@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import subprocess
 import sys
 from typing import Any
 
@@ -45,6 +46,9 @@ SCENARIO_IDS = (
     "report_agreement",
     "handoff_reinspection",
     "operator_dashboard",
+)
+DECISION_IDS = (
+    "d004", "d005", "d006", "p3", "p4", "p5", "residual_risk", "m4", "m5",
 )
 
 
@@ -245,8 +249,19 @@ def validate_record(value: Any) -> dict[str, Any]:
         raise DecisionRecordError("actions must be a list")
     for index, action_value in enumerate(actions):
         action = _exact_object(action_value, {
-            "description", "owner", "due_date", "status",
+            "decision_ids", "description", "owner", "due_date", "status",
         }, f"actions[{index}]")
+        decision_ids = action["decision_ids"]
+        if type(decision_ids) is not list or not decision_ids:
+            raise DecisionRecordError(f"actions[{index}].decision_ids must be a non-empty list")
+        if any(type(item) is not str or item not in DECISION_IDS for item in decision_ids):
+            raise DecisionRecordError(
+                f"actions[{index}].decision_ids must be unique decision identifiers"
+            )
+        if len(decision_ids) != len(set(decision_ids)):
+            raise DecisionRecordError(
+                f"actions[{index}].decision_ids must be unique decision identifiers"
+            )
         for field in ("description", "owner"):
             if _optional_text(action[field], f"actions[{index}].{field}") is None:
                 raise DecisionRecordError(f"actions[{index}].{field} is required")
@@ -282,8 +297,17 @@ def validate_record(value: Any) -> dict[str, Any]:
         value not in {"pending", "defer"} for value in decisions.values()
     ):
         raise DecisionRecordError("deferred candidate choice permits only pending/defer states")
-    if any(value.endswith("_with_conditions") for value in decisions.values()) and not actions:
-        raise DecisionRecordError("conditional decisions require at least one owned action")
+    conditional_decisions = {
+        field for field, value in decisions.items() if value.endswith("_with_conditions")
+    }
+    covered_decisions = {
+        decision_id for action in actions for decision_id in action["decision_ids"]
+    }
+    uncovered = conditional_decisions - covered_decisions
+    if uncovered:
+        raise DecisionRecordError(
+            f"conditional decisions require bound owned actions: {sorted(uncovered)}"
+        )
 
     m4 = decisions["m4"]
     if m4 in {"approve", "approve_with_conditions"}:
@@ -490,6 +514,155 @@ def prepare_record(path_value: str | Path) -> dict[str, Any]:
     return record
 
 
+def _open_root(path_value: str | Path, label: str) -> tuple[Path, int, tuple[int, int]]:
+    path = Path(path_value)
+    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        descriptor = os.open(path, flags)
+        metadata = os.fstat(descriptor)
+        live = os.stat(path, follow_symlinks=False)
+    except OSError as exc:
+        if "descriptor" in locals():
+            os.close(descriptor)
+        raise DecisionRecordError(f"{label} must be an available real directory") from exc
+    identity = _identity(metadata)
+    if not stat.S_ISDIR(metadata.st_mode) or _identity(live) != identity:
+        os.close(descriptor)
+        raise DecisionRecordError(f"{label} changed or is not a real directory")
+    return path.resolve(), descriptor, identity
+
+
+def _root_matches(path: Path, descriptor: int, identity: tuple[int, int]) -> bool:
+    try:
+        opened = os.fstat(descriptor)
+        live = os.stat(path, follow_symlinks=False)
+    except OSError:
+        return False
+    return (
+        stat.S_ISDIR(opened.st_mode)
+        and stat.S_ISDIR(live.st_mode)
+        and _identity(opened) == identity
+        and _identity(live) == identity
+    )
+
+
+def _git_snapshot(root: Path, label: str) -> tuple[str, str]:
+    commands = (
+        ("top level", ["rev-parse", "--show-toplevel"]),
+        ("HEAD", ["rev-parse", "--verify", "HEAD"]),
+        ("status", ["status", "--porcelain=v1", "--untracked-files=normal"]),
+    )
+    values: list[str] = []
+    for name, arguments in commands:
+        try:
+            result = subprocess.run(
+                ["git", "-C", os.fspath(root), *arguments],
+                check=False, capture_output=True, text=True, timeout=15,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise DecisionRecordError(f"{label} Git {name} inspection failed") from exc
+        if result.returncode != 0:
+            raise DecisionRecordError(f"{label} is not an inspectable Git checkout")
+        values.append(result.stdout.rstrip("\n"))
+    top_level, head, status_text = values
+    try:
+        top_path = Path(top_level).resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+        raise DecisionRecordError(f"{label} Git top level is unavailable") from exc
+    if top_path != root:
+        raise DecisionRecordError(f"{label} must name its Git top level")
+    if SHA_PATTERN.fullmatch(head) is None:
+        raise DecisionRecordError(f"{label} HEAD is not a full lowercase SHA")
+    if status_text:
+        raise DecisionRecordError(f"{label} must be clean")
+    return head, status_text
+
+
+def _control_tool_matches(root: Path) -> bool:
+    candidate = root / "examples" / "m5_decision_record.py"
+    try:
+        metadata = os.stat(candidate, follow_symlinks=False)
+        running = Path(__file__).resolve(strict=True)
+        return (
+            stat.S_ISREG(metadata.st_mode)
+            and not candidate.is_symlink()
+            and candidate.read_bytes() == running.read_bytes()
+        )
+    except OSError:
+        return False
+
+
+def session_stage(record: dict[str, Any]) -> str:
+    """Return the next allowed human-controlled M5 session stage."""
+    validate_record(record)
+    if record["candidate"]["choice"] not in {"retained_v4", "superseding"}:
+        raise DecisionRecordError("session preflight requires an exact selected candidate")
+    decisions = record["decisions"]
+    if decisions["m5"] != "pending":
+        return "disposition_recorded"
+    blocking_values = {"request_changes", "defer", "rejected"}
+    if any(decisions[field] in blocking_values for field in (
+        "d004", "d005", "d006", "p3", "p4", "p5", "residual_risk",
+    )):
+        return "blocked_by_prerequisite"
+    if decisions["m4"] in {"request_changes", "defer"}:
+        return "blocked_by_m4"
+    if decisions["m4"] not in {"approve", "approve_with_conditions"}:
+        return "observation_ready"
+    statuses = [scenario["status"] for scenario in record["scenarios"].values()]
+    if "failed" in statuses:
+        return "blocked_by_scenario"
+    if all(status == "passed" for status in statuses):
+        return "m5_disposition_ready"
+    return "m5_scenario_ready"
+
+
+def preflight_session(record_path_value: str | Path, control_root_value: str | Path,
+                      candidate_root_value: str | Path) -> tuple[dict[str, Any], str, str]:
+    """Validate a two-root session without creating a sponsor decision."""
+    record_path = Path(record_path_value)
+    record = load_record(record_path)
+    try:
+        resolved_record_path = record_path.resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+        raise DecisionRecordError("decision record path is unavailable") from exc
+    first_digest = semantic_sha256(record)
+    control_root, control_fd, control_identity = _open_root(control_root_value, "control root")
+    candidate_fd: int | None = None
+    try:
+        candidate_root, candidate_fd, candidate_identity = _open_root(
+            candidate_root_value, "candidate root"
+        )
+        if control_identity == candidate_identity:
+            raise DecisionRecordError("control and candidate roots must be distinct")
+        if (resolved_record_path.is_relative_to(control_root)
+                or resolved_record_path.is_relative_to(candidate_root)):
+            raise DecisionRecordError("decision record must remain outside both source roots")
+        control_head, control_status = _git_snapshot(control_root, "control root")
+        candidate_head, candidate_status = _git_snapshot(candidate_root, "candidate root")
+        if not _control_tool_matches(control_root):
+            raise DecisionRecordError("control root does not contain the executing validator")
+        if candidate_head != record["candidate"]["commit_sha"]:
+            raise DecisionRecordError("candidate root HEAD does not match the decision record")
+        stage = session_stage(record)
+        if (
+            not _root_matches(control_root, control_fd, control_identity)
+            or not _root_matches(candidate_root, candidate_fd, candidate_identity)
+            or _git_snapshot(control_root, "control root") != (control_head, control_status)
+            or _git_snapshot(candidate_root, "candidate root") != (candidate_head, candidate_status)
+            or not _control_tool_matches(control_root)
+        ):
+            raise DecisionRecordError("session roots changed during preflight")
+        final_record = load_record(record_path)
+        if semantic_sha256(final_record) != first_digest:
+            raise DecisionRecordError("decision record changed during preflight")
+    finally:
+        if candidate_fd is not None:
+            os.close(candidate_fd)
+        os.close(control_fd)
+    return record, stage, control_head
+
+
 def record_state(record: dict[str, Any]) -> str:
     m5 = record["decisions"]["m5"]
     if m5 == "accept":
@@ -518,6 +691,12 @@ def _parser() -> argparse.ArgumentParser:
     prepare.add_argument("output", type=Path)
     inspect = commands.add_parser("inspect", help="validate an existing record")
     inspect.add_argument("record", type=Path)
+    preflight = commands.add_parser(
+        "preflight", help="validate distinct control and exact-candidate session roots"
+    )
+    preflight.add_argument("record", type=Path)
+    preflight.add_argument("--control-root", required=True, type=Path)
+    preflight.add_argument("--candidate-root", required=True, type=Path)
     return parser
 
 
@@ -527,9 +706,20 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "prepare":
             record = prepare_record(args.output)
             _print_result(record, args.output)
-        else:
+        elif args.command == "inspect":
             record = load_record(args.record)
             _print_result(record, args.record)
+        else:
+            record, stage, control_head = preflight_session(
+                args.record, args.control_root, args.candidate_root
+            )
+            _print_result(record, args.record)
+            print(f"control-head: {control_head}")
+            print(f"candidate-head: {record['candidate']['commit_sha']}")
+            print(f"session-stage: {stage}")
+            print("boundary: preflight only; no observation or sponsor decision is created")
+            if stage.startswith("blocked_"):
+                return 1
     except DecisionRecordError as exc:
         print(f"m5-decision-record: {exc}", file=sys.stderr)
         return 2

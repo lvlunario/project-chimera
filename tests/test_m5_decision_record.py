@@ -211,6 +211,7 @@ class M5DecisionRecordTests(unittest.TestCase):
             record.validate_record(value)
         value["decisions"]["m5"] = "accept_with_conditions"
         value["actions"] = [{
+            "decision_ids": ["m5"],
             "description": "Resolve the observed screen-reader issue",
             "owner": "Test owner",
             "due_date": "2026-12-10",
@@ -222,6 +223,7 @@ class M5DecisionRecordTests(unittest.TestCase):
         value = completed_record()
         value["decisions"]["m4"] = "approve_with_conditions"
         value["actions"] = [{
+            "decision_ids": ["m4"],
             "description": "Close the M4 condition",
             "owner": "Test owner",
             "due_date": "2026-12-10",
@@ -236,6 +238,7 @@ class M5DecisionRecordTests(unittest.TestCase):
         value = completed_record()
         value["decisions"]["m5"] = "accept_with_conditions"
         value["actions"] = [{
+            "decision_ids": ["m5"],
             "description": "Invalid date regression",
             "owner": "Test owner",
             "due_date": "2026-99-99",
@@ -286,6 +289,7 @@ class M5DecisionRecordTests(unittest.TestCase):
         for scenario in value["scenarios"].values():
             scenario.update({"status": "not_performed", "evidence": None, "sha256": None})
         value["actions"] = [{
+            "decision_ids": ["m4"],
             "description": "Resolve the M4 observation",
             "owner": "Test owner",
             "due_date": "2026-12-10",
@@ -299,6 +303,7 @@ class M5DecisionRecordTests(unittest.TestCase):
         with self.assertRaises(record.DecisionRecordError):
             record.validate_record(value)
         value["actions"].append({
+            "decision_ids": ["m5"],
             "description": "Resolve the synthetic condition",
             "owner": "Test owner",
             "due_date": "2026-12-10",
@@ -306,6 +311,157 @@ class M5DecisionRecordTests(unittest.TestCase):
         })
         record.validate_record(value)
         self.assertEqual("accepted_with_conditions", record.record_state(value))
+
+    def test_every_conditional_decision_requires_explicit_action_binding(self):
+        value = completed_record()
+        value["decisions"].update({
+            "p3": "approve_with_conditions",
+            "residual_risk": "accepted_with_conditions",
+            "m4": "approve_with_conditions",
+            "m5": "accept_with_conditions",
+        })
+        value["actions"] = [{
+            "decision_ids": ["m5"],
+            "description": "Resolve only the M5 condition",
+            "owner": "Test owner",
+            "due_date": "2026-12-12",
+            "status": "open",
+        }]
+        with self.assertRaises(record.DecisionRecordError):
+            record.validate_record(value)
+        value["actions"][0]["decision_ids"] = ["p3", "residual_risk", "m4", "m5"]
+        record.validate_record(value)
+
+    def test_action_binding_rejects_unknown_duplicate_and_empty_ids(self):
+        for decision_ids in ([], ["unknown"], ["m5", "m5"], [["m5"]], [{"m5": True}]):
+            value = completed_record()
+            value["decisions"]["m5"] = "accept_with_conditions"
+            value["actions"] = [{
+                "decision_ids": decision_ids,
+                "description": "Invalid binding regression",
+                "owner": "Test owner",
+                "due_date": "2026-12-12",
+                "status": "open",
+            }]
+            with self.subTest(decision_ids=decision_ids), self.assertRaises(
+                record.DecisionRecordError
+            ):
+                record.validate_record(value)
+
+    def test_session_stages_are_fail_closed_and_ordered(self):
+        selected = record.pending_record()
+        selected["candidate"] = completed_record()["candidate"]
+        selected["review"] = completed_record()["review"]
+        self.assertEqual("observation_ready", record.session_stage(selected))
+
+        approved = completed_record()
+        approved["decisions"]["m5"] = "pending"
+        for scenario in approved["scenarios"].values():
+            scenario.update({"status": "not_performed", "evidence": None, "sha256": None})
+        self.assertEqual("m5_scenario_ready", record.session_stage(approved))
+
+        ready = completed_record()
+        ready["decisions"]["m5"] = "pending"
+        self.assertEqual("m5_disposition_ready", record.session_stage(ready))
+        self.assertEqual("disposition_recorded", record.session_stage(completed_record()))
+
+        blocked = deepcopy(selected)
+        blocked["decisions"]["p4"] = "request_changes"
+        self.assertEqual("blocked_by_prerequisite", record.session_stage(blocked))
+
+    @unittest.skipIf(os.name == "nt", "two-root preflight requires POSIX checkout semantics")
+    def test_two_root_preflight_binds_clean_control_candidate_and_external_record(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            control = root / "control"
+            candidate = root / "candidate"
+            control.mkdir()
+            candidate.mkdir()
+            (control / "examples").mkdir()
+            (control / "examples" / "m5_decision_record.py").write_bytes(
+                Path(record.__file__).read_bytes()
+            )
+
+            def commit(repo, message):
+                subprocess.run(["git", "init", "-q", str(repo)], check=True)
+                subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+                subprocess.run([
+                    "git", "-C", str(repo), "-c", "user.name=Test",
+                    "-c", "user.email=test@example.invalid", "commit", "-qm", message,
+                    "--allow-empty",
+                ], check=True)
+                return subprocess.run(
+                    ["git", "-C", str(repo), "rev-parse", "HEAD"],
+                    check=True, text=True, capture_output=True,
+                ).stdout.strip()
+
+            commit(control, "control")
+            candidate_sha = commit(candidate, "candidate")
+            value = record.pending_record()
+            value["candidate"] = {
+                "choice": "superseding",
+                "commit_sha": candidate_sha,
+                "nomination_reference": "test-only/nomination.json",
+            }
+            value["review"] = completed_record()["review"]
+            decision_path = root / "decision.json"
+            decision_path.write_bytes(record.canonical_bytes(value))
+
+            loaded, stage, control_head = record.preflight_session(
+                decision_path, control, candidate
+            )
+            self.assertEqual(candidate_sha, loaded["candidate"]["commit_sha"])
+            self.assertEqual("observation_ready", stage)
+            self.assertRegex(control_head, r"^[0-9a-f]{40}$")
+
+            with self.assertRaises(record.DecisionRecordError):
+                record.preflight_session(decision_path, control, control)
+            linked_record = root / "linked-decision.json"
+            linked_record.symlink_to(decision_path)
+            with self.assertRaises(record.DecisionRecordError):
+                record.preflight_session(linked_record, control, candidate)
+
+            mismatched = deepcopy(value)
+            mismatched["candidate"]["commit_sha"] = "0" * 40
+            mismatch_path = root / "mismatch.json"
+            mismatch_path.write_bytes(record.canonical_bytes(mismatched))
+            with self.assertRaises(record.DecisionRecordError):
+                record.preflight_session(mismatch_path, control, candidate)
+
+            control_link = root / "control-link"
+            control_link.symlink_to(control, target_is_directory=True)
+            with self.assertRaises(record.DecisionRecordError):
+                record.preflight_session(decision_path, control_link, candidate)
+
+            original_snapshot = record._git_snapshot
+            snapshot_calls = 0
+
+            def mutate_candidate_late(root_path, label):
+                nonlocal snapshot_calls
+                snapshot_calls += 1
+                if snapshot_calls == 4:
+                    (candidate / "late-change.txt").write_text("late", encoding="utf-8")
+                return original_snapshot(root_path, label)
+
+            with patch.object(record, "_git_snapshot", side_effect=mutate_candidate_late):
+                with self.assertRaises(record.DecisionRecordError):
+                    record.preflight_session(decision_path, control, candidate)
+            (candidate / "late-change.txt").unlink()
+
+            inside_record = control / "decision-inside.json"
+            inside_record.write_bytes(record.canonical_bytes(value))
+            commit(control, "add inside record")
+            with self.assertRaises(record.DecisionRecordError):
+                record.preflight_session(inside_record, control, candidate)
+
+            (control / "examples" / "m5_decision_record.py").unlink()
+            commit(control, "remove control tool")
+            with self.assertRaises(record.DecisionRecordError):
+                record.preflight_session(decision_path, control, candidate)
+
+            (candidate / "dirty.txt").write_text("dirty", encoding="utf-8")
+            with self.assertRaises(record.DecisionRecordError):
+                record.preflight_session(decision_path, control, candidate)
 
     @unittest.skipIf(os.name == "nt", "descriptor-relative replacement test requires POSIX")
     def test_load_detects_path_replacement_after_descriptor_read(self):
@@ -389,16 +545,20 @@ class M5AcceptanceSessionContractTests(unittest.TestCase):
     def test_session_is_candidate_gated_and_keeps_current_state_unperformed(self):
         required = (
             record.RETAINED_V4_SHA,
-            "M4 is recorded as `approve` or",
-            "`approve_with_conditions`",
+            "two separate clean Git top levels",
+            "session-stage: observation_ready",
+            "session-stage: m5_scenario_ready",
+            "session-stage: m5_disposition_ready",
+            "exact `decision_ids`",
             "Current unperformed state",
             "remain pending or not performed",
-            "three days away and at risk",
+            "M5 reached its December 12 baseline",
         )
         for value in required:
             self.assertIn(value, self.session, value)
         for forbidden in (
             "M4 approved by Leo", "M5 accepted", "release authorized", "tag created",
+            "git switch --detach",
         ):
             self.assertNotIn(forbidden, self.session)
         self.assertIsNone(re.search(r"-\s*\[[xX]\]", self.session))
@@ -411,6 +571,7 @@ class M5AcceptanceSessionContractTests(unittest.TestCase):
         for command in (
             "python -m examples.m5_decision_record prepare",
             "python -m examples.m5_decision_record inspect",
+            "python -m examples.m5_decision_record preflight",
             "python -m unittest discover -s tests -q",
             "scripts/verify_clean_install.sh",
             "python -m examples.operator_acceptance_prep",

@@ -1,69 +1,99 @@
 # M5 acceptance session — December 9, 2026
 
-## Purpose and activation gate
+## Purpose, roots and activation gate
 
-This 45–60 minute session is an execution plan, not evidence that M5 occurred. Do not start it
-until Leo has selected an exact candidate and M4 is recorded as `approve` or
-`approve_with_conditions` in a valid [M5 decision record](../m5-decision-record-v1.json).
-The retained v4 option is exact commit `b6b6878a3c4fdc700683508a19b5a5bc2e178671`; later program
-heads are not silently eligible. A superseding candidate requires its own rehearsal, hosted
-matrices, retained archive, nomination and regenerated session inputs.
+This 45–60 minute staged session is an execution plan, not evidence that M5 occurred. It uses
+two separate clean Git top levels because the retained v4 candidate predates the program-head
+decision validator:
 
-The [December 8 executive brief](2026-12-08-m5-executive-decision-brief.md) remains the candidate
-choice surface. The [approval guide](../APPROVALS.md) governs authority. This session cannot
-select a candidate, approve M4/M5, accept residual risk, authenticate a person or time, merge,
-tag, release, deploy or close integration-held issues.
+- `CONTROL_ROOT`: a clean current program-head checkout containing this runbook and
+  `examples.m5_decision_record`; never switch it to the candidate.
+- `CANDIDATE_ROOT`: a distinct clean detached checkout of the exact selected candidate; run
+  candidate tests, preparation and product scenarios only here.
+- `DECISION_RECORD`: a private file outside both roots. Keep scenario evidence outside both
+  roots as well.
 
-## 0–5 minutes — open and validate the authority record
+The retained v4 option is exact commit `b6b6878a3c4fdc700683508a19b5a5bc2e178671`.
+A superseding candidate requires its own rehearsal, hosted matrices, retained archive, nomination
+and regenerated inputs. The [December 8 executive brief](2026-12-08-m5-executive-decision-brief.md)
+is the candidate-choice surface; the [approval guide](../APPROVALS.md) governs authority.
 
-Create a new private pending record outside the repository. The command refuses overwrite and
-symbolic-link output:
+Candidate selection plus complete review context activates only the pre-M4 observation stage.
+M4 remains pending until the observations and D-004–006/P3/P4/P5/risk dispositions are actually
+recorded. A coherent M4 approval then activates M5 scenarios and disposition. This plan cannot
+select a candidate, perform an observation, decide M4/M5, accept risk, authenticate a person or
+time, merge, tag, release, deploy or close integration-held issues.
 
-```bash
-python -m examples.m5_decision_record prepare /tmp/chimera-m5-decision.json
-```
+## 0–10 minutes — establish distinct clean roots and select a candidate
 
-Record the actual participant, offset-bearing observation time, method, environment, verbatim
-response, candidate choice/identity, D-004–006, P3/P4/P5, residual-risk disposition and M4
-decision. Do not copy a synthetic test value. Before continuing, require:
-
-```bash
-python -m examples.m5_decision_record inspect /tmp/chimera-m5-decision.json
-```
-
-Expected: exit 0, the exact selected candidate, a canonical semantic SHA-256 and no M5
-acceptance. Inspection proves internal coherence only—not authorship, trusted time or authority.
-An M4 decision other than `approve` or `approve_with_conditions` stops this session.
-
-## 5–15 minutes — establish the exact clean environment
-
-Use a new trusted local checkout with no sensitive data. For retained v4:
+Set absolute paths appropriate for the trusted workstation; all three must be distinct:
 
 ```bash
-git switch --detach b6b6878a3c4fdc700683508a19b5a5bc2e178671
-python -m unittest discover -s tests -q
-scripts/verify_clean_install.sh
+CONTROL_ROOT=/absolute/path/to/chimera-program-control
+CANDIDATE_ROOT=/absolute/path/to/chimera-retained-v4
+DECISION_RECORD=/absolute/path/to/private/chimera-m5-decision.json
 ```
 
-Record the OS, Python/browser versions, command results and retained paths. A dirty or different
-checkout, failed regression, or failed clean install stops the session. These checks use the
-candidate's own tree; later program-head controls do not retroactively become v4 evidence.
-
-## 15–35 minutes — execute the required product scenarios
-
-Build the candidate-bound operator workspace outside the checkout:
+Create the detached candidate worktree without changing the control checkout:
 
 ```bash
-python -m examples.operator_acceptance_prep \
-  --candidate-commit b6b6878a3c4fdc700683508a19b5a5bc2e178671 \
-  --output /tmp/chimera-m5-acceptance
-
-python -m chimera.cli serve-dashboard \
-  /tmp/chimera-m5-acceptance/runs --port 8765
+git -C "$CONTROL_ROOT" status --short
+git -C "$CONTROL_ROOT" worktree add --detach "$CANDIDATE_ROOT" b6b6878a3c4fdc700683508a19b5a5bc2e178671
+(cd "$CONTROL_ROOT" && python -m examples.m5_decision_record prepare "$DECISION_RECORD")
 ```
 
-Follow `operator-observations.md` and the [manual's acceptance journey](../MANUAL.md#p3p4p5-operator-acceptance-preparation).
-Retain evidence for each required record ID exactly once:
+Record the actual participant, offset-bearing time, method, environment, verbatim response and
+exact candidate identity. Leave observations and decisions pending. Then run from the control
+root:
+
+```bash
+(cd "$CONTROL_ROOT" && python -m examples.m5_decision_record inspect "$DECISION_RECORD")
+(cd "$CONTROL_ROOT" && python -m examples.m5_decision_record preflight "$DECISION_RECORD" --control-root "$CONTROL_ROOT" --candidate-root "$CANDIDATE_ROOT")
+```
+
+Expected preflight: both clean full SHAs, `session-stage: observation_ready`, and exit 0. The
+preflight rejects identical or symbolic roots, non-top-level or dirty checkouts, a candidate HEAD
+different from the record, a changed/missing control validator, a record inside either checkout,
+and state/root changes during inspection. It proves local coherence only—not authority.
+
+## 10–25 minutes — verify the candidate and perform pre-M4 observations
+
+Run candidate controls only from the candidate root:
+
+```bash
+(cd "$CANDIDATE_ROOT" && python -m unittest discover -s tests -q)
+(cd "$CANDIDATE_ROOT" && scripts/verify_clean_install.sh)
+(cd "$CANDIDATE_ROOT" && python -m examples.operator_acceptance_prep --candidate-commit b6b6878a3c4fdc700683508a19b5a5bc2e178671 --output /absolute/path/to/private/chimera-m5-acceptance)
+(cd "$CANDIDATE_ROOT" && python -m chimera.cli serve-dashboard /absolute/path/to/private/chimera-m5-acceptance/runs --port 8765)
+```
+
+Follow `operator-observations.md` and the [manual journey](../MANUAL.md#p3p4p5-operator-acceptance-preparation).
+Record operator, same-device manual and compatible screen-reader observations only when actually
+performed. Automated Chromium or narrow viewport output cannot fill a human observation field.
+Stop the loopback server with Ctrl+C. A dirty/different checkout or failed control stops the
+session.
+
+## 25–35 minutes — disposition prerequisites and M4
+
+Record D-004–006, P3/P4/P5, residual risk and M4 based on the actual observations. A conditional
+decision requires one or more owned actions whose exact `decision_ids` explicitly cover that
+decision. One unrelated action cannot satisfy multiple unstated conditions. Critical blockers
+require `request_changes`; they cannot be relabeled as conditions to meet the date.
+
+Run the control-root checks again:
+
+```bash
+(cd "$CONTROL_ROOT" && python -m examples.m5_decision_record inspect "$DECISION_RECORD")
+(cd "$CONTROL_ROOT" && python -m examples.m5_decision_record preflight "$DECISION_RECORD" --control-root "$CONTROL_ROOT" --candidate-root "$CANDIDATE_ROOT")
+```
+
+An M4 result other than `approve` or `approve_with_conditions` stops M5 execution. A coherent M4
+approval produces `session-stage: m5_scenario_ready` until every final scenario passes.
+
+## 35–50 minutes — execute and bind required M5 scenarios
+
+Use the candidate workspace and retain one evidence file or bundle per record ID outside both
+source roots:
 
 | Record ID | Required result |
 |---|---|
@@ -77,43 +107,29 @@ Retain evidence for each required record ID exactly once:
 | `handoff_reinspection` | Exported handoff independently reinspects with the same identity. |
 | `operator_dashboard` | Read-only dashboard navigation and evidence links work as observed. |
 
-Stop the loopback server with Ctrl+C. Record operator, same-device manual and compatible
-screen-reader observations only when actually performed. Automated Chromium or a narrow viewport
-does not fill a human observation field.
+For every performed scenario, record its reference and SHA-256. `passed` means the documented
+expected behavior occurred, including controlled FAIL behavior; `failed` means it did not.
+`not_performed` cannot carry evidence. The v1 inspector checks record coherence and digest shape;
+it does not yet open referenced evidence bytes or prove their producer.
 
-## 35–50 minutes — bind retained evidence
+Run `inspect` and `preflight` again from `CONTROL_ROOT`. All scenarios passed with M4 approved
+produces `session-stage: m5_disposition_ready`. A failed scenario produces
+`blocked_by_scenario`; do not record acceptance.
 
-For every performed scenario, store a repository-independent evidence reference and the SHA-256
-of the retained file or bundle in `/tmp/chimera-m5-decision.json`. `passed` means the scenario's
-documented expected behavior occurred—including controlled FAIL behavior where specified.
-`failed` means it did not. `not_performed` cannot carry evidence.
+## 50–60 minutes — final disposition and preservation
 
-Record owned actions and dates for every conditional decision. Critical blockers require
-`request_changes`; they cannot be converted into a conditions label merely to meet the date.
-Then run:
+Record Leo's actual response verbatim and choose one allowed M5 result: `accept`,
+`accept_with_conditions`, `request_changes` or `defer`. Bind every conditional decision to its
+owned actions, run the inspector and preflight once more, and preserve the record plus printed
+semantic SHA-256 with the actual evidence. Do not commit sensitive personal data.
 
-```bash
-python -m examples.m5_decision_record inspect /tmp/chimera-m5-decision.json
-```
-
-The validator rejects M5 acceptance unless the exact candidate is selected, M4 and D-004–006 and
-P3/P4/P5 are approved or approved with conditions, residual risk is explicitly accepted, every
-human observation occurred, every scenario passed, the human response is populated, and every
-conditional decision has an owned action.
-
-## 50–60 minutes — disposition and preserve
-
-Record Leo's response verbatim and choose one allowed M5 result: `accept`,
-`accept_with_conditions`, `request_changes` or `defer`. Run the inspector again and preserve the
-record plus its printed semantic SHA-256 with the actual review evidence. Do not commit a record
-containing sensitive personal data.
-
-The digest binds canonical record meaning, not the reviewer, clock, source measurement or legal
-authority. A valid record does not itself create a tag, release or deployment. Those actions
-remain separate and require the accepted exact commit and explicit authorization.
+The final preflight stage is `disposition_recorded`; it does not mean accepted. The digest binds
+canonical record meaning, not reviewer identity, clock, referenced evidence content, source
+measurement or legal authority. A valid record creates no tag, release or deployment.
 
 ## Current unperformed state
 
-As of December 9, candidate choice, reviewer/method/time, all human observations, every scenario,
-D-004–006, P3/P4/P5, residual risk, M4 and M5 remain pending or not performed. M4 remains
-missed/pending and M5 December 12 is three days away and at risk.
+As of December 12, candidate choice, reviewer/method/time, all human observations, every
+scenario, D-004–006, P3/P4/P5, residual risk, M4 and M5 remain pending or not performed. M4 is
+missed/pending; M5 reached its December 12 baseline without sponsor disposition and is also
+missed/pending.

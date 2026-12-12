@@ -1,5 +1,30 @@
 # Architecture decision 0001: deterministic core first
 
+## Decision 0042: separate session control from the exact candidate
+
+December 12, 2026. M5 launch-control correction; no candidate, observation, phase, release or
+acceptance claim.
+
+Run final acceptance from two distinct clean Git top levels. The program-control root retains
+the current decision validator and runbook; the candidate root remains detached at the exact
+recorded SHA and runs only candidate tests and product scenarios. Keep the decision record and
+scenario evidence outside both roots. A read-only preflight validates the record first, then
+requires real distinct roots, exact Git top levels, clean status, candidate-HEAD agreement and
+the same checked-in validator as the executing module; it repeats record, root and Git checks
+before returning.
+
+The session is staged rather than circular: exact candidate selection and complete review
+context permit pre-M4 human observations; coherent M4 approval permits M5 scenarios; complete
+passing scenarios permit final disposition. Blocked and recorded dispositions remain distinct
+from acceptance. Conditional decisions require explicit action-to-decision binding through
+exact `decision_ids`, so one unrelated action cannot satisfy several unstated conditions.
+
+This corrects a deterministic runbook defect: switching the only checkout to retained v4 removed
+the newer validator, and requiring M4 before the observations needed for M4 created an activation
+deadlock. Preflight proves local checkout coherence only. It does not verify referenced evidence
+bytes, authenticate reviewer/time, perform observations, decide a gate, merge, tag, release or
+deploy.
+
 ## Decision 0041: validate decision-record coherence without creating authority
 
 December 9, 2026. Bounded M5 decision-integrity increment; no candidate, observation, phase,
@@ -10,7 +35,7 @@ review metadata, scenario evidence and gate transitions before treating the reco
 Retained v4 is accepted only under its exact nomination identity; a successor requires a
 distinct full SHA and nomination reference. M5 acceptance fails closed unless M4 and required
 phase/risk decisions permit it, all required human observations occurred, every final scenario
-passed and conditional decisions have owned actions.
+passed and every conditional decision has an explicitly bound owned action.
 
 The canonical semantic SHA-256 identifies normalized record meaning. It is not a signature,
 trusted timestamp, reviewer authentication, source-measurement attestation or grant of authority.

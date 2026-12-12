@@ -17,7 +17,7 @@ entry point; the implementation has not been merged into `main`.
 |---|---|
 | See the product and its engineering story in five minutes | [Five-minute portfolio demo](docs/DEMO.md) |
 | Make the current candidate-path decision | [M5 executive decision brief](docs/reviews/2026-12-08-m5-executive-decision-brief.md) |
-| Run and record final acceptance after valid M4 approval | [M5 acceptance session](docs/reviews/2026-12-09-m5-acceptance-session.md) |
+| Run the staged two-root M5 observation and acceptance session | [M5 acceptance session](docs/reviews/2026-12-09-m5-acceptance-session.md) |
 | Current implementation and installation instructions | [Development README](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/README.md) |
 | Product concepts and operating instructions | [Project manual](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/MANUAL.md) |
 | Deadlines and deliverables | [Roadmap](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/ROADMAP.md) |
@@ -30,7 +30,7 @@ entry point; the implementation has not been merged into `main`.
 | Ongoing changes, test evidence and next steps | [Daily engineering logs](https://github.com/lvlunario/project-chimera/tree/magnum-opus/development/docs/daily) |
 | Requirements and quality approach | [Requirements](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/REQUIREMENTS.md) · [Quality plan](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/QUALITY.md) |
 
-## Progress snapshot — December 9, 2026
+## Progress snapshot — December 12, 2026
 
 The development branch includes:
 
@@ -105,6 +105,9 @@ The development branch includes:
   hardening and preserves every sponsor decision as pending until actually recorded.
 - A fail-closed M5 sponsor-record validator and candidate-gated acceptance session that reject
   contradictory authority, incomplete scenarios and silent candidate substitution.
+- A two-root M5 launch preflight that preserves the program validator while binding a distinct
+  clean checkout to the exact candidate, reports the allowed session stage, and requires explicit
+  owned-action coverage for every conditional disposition.
 
 The [October 24 implementation evidence](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-10-24.md),
 [October 25 packet-publication record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-10-25.md),
@@ -143,11 +146,12 @@ the [December 5 runtime-surface record](https://github.com/lvlunario/project-chi
 the [December 6 paired-build record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-06.md),
 the [December 7 runner-generation record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-07.md),
 the [December 8 executive-decision record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-08.md),
-and the [December 9 decision-integrity record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-09.md)
+the [December 9 decision-integrity record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-09.md),
+and the [December 12 launch-control record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-12.md)
 record candidate-specific local, independent and hosted results. Do not infer a new
 candidate's status from an earlier successful run.
 
-**Acceptance state — December 9:** P0 scope (D-001–003) is approved by delegation.
+**Acceptance state — December 12:** P0 scope (D-001–003) is approved by delegation.
 P1 and P2 are conditionally accepted for continued development under the
 [delegated decision record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/reviews/2026-09-22-delegated-decisions.md). Leo's personal walkthroughs remain unperformed;
 final product validation remains open. P3/P4/P5 remain in progress; P7 release preparation
@@ -166,7 +170,7 @@ head adds NOMINATE-008/009 and REHEARSAL-006 and is not a new nominee. Exact can
 `9edce78` remain truthful historical nomination evidence. Current candidate `b6b6878` passed
 its hosted matrices, fresh detached rehearsal and portable archive inspection and is
 separately retained in v4. No M4, M5 or acceptance is granted. The October 17 M2 exact-candidate
-disposition is fifty-two days late. M3 missed its November 7 baseline and is thirty-one days late: the
+disposition is fifty-six days late. M3 missed its November 7 baseline and is thirty-five days late: the
 engineering features and review inputs are verified, but
 no Leo walkthrough or P3/P4/P5 disposition is recorded. The November 2 packet is retained as a
 runbook, but its pinned candidate is historical; use the latest explicitly published full
@@ -176,8 +180,9 @@ production deployment and certification are not claimed.
 The November 28 baseline closed without the required sponsor validation or decision. M4 is
 therefore **missed/pending** as of the November 29 reconciliation; it is not a failed candidate
 and not approved. Engineering remains `ready for M4 review`, the baseline is unchanged, PR #1
-remains draft/unmerged, and M5 December 12 is pending and at risk. Recovery starts with the
-existing assisted review before any candidate-bound change.
+remains draft/unmerged, and M5 reached December 12 without sponsor disposition and is now
+**missed/pending**. Recovery starts with the corrected staged assisted review before any
+candidate-bound change.
 
 ## When you can try it
 
@@ -191,7 +196,7 @@ All dates below are 2026 delivery targets, subject to the documented scope and r
 | October 17 | M2 baseline missed; engineering candidate exists, exact disposition overdue |
 | November 7 | M3 baseline missed; engineering features verified, walkthrough and phase dispositions pending (red) |
 | November 28 | Baseline missed/pending; candidate ready, sponsor validation and decision absent |
-| December 12 | Stabilized prototype, manuals and final acceptance demonstration |
+| December 12 | Baseline reached/missed; staged session available, sponsor disposition absent |
 
 The implemented dashboard lists sealed completed runs, exposes PASS/FAIL and synthetic
 status, provides first-focus bypass navigation and contextual run-link names, shows failing

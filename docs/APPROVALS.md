@@ -172,7 +172,7 @@ Decision: **Pending**. Actual observations/conditions: **Not yet recorded**.
 Record approve/change/defer. Deferring P6 does not block the December prototype.
 Decision: **Pending**. Actual observations/conditions: **Not yet recorded**.
 
-## P7 — Release / M4 November 28 and M5 December 12 (planned)
+## P7 — Release / M4 November 28 and M5 December 12 (baselines reached; dispositions pending)
 
 ### M4: permission to enter final acceptance testing
 
@@ -205,12 +205,14 @@ inferred approval.
 
 ### M5: prototype acceptance
 
-Activate the tested [M5 acceptance session](reviews/2026-12-09-m5-acceptance-session.md) only
-after an exact candidate is selected and M4 is approved or approved with conditions. Prepare and
-inspect the versioned [pending decision record](m5-decision-record-v1.json) with
-`python -m examples.m5_decision_record`. The inspector rejects inconsistent candidate, gate,
-observation and scenario states; a valid record still does not authenticate the reviewer or grant
-authority by itself.
+Use the tested [M5 acceptance session](reviews/2026-12-09-m5-acceptance-session.md) from two
+distinct clean roots: a current program-control checkout containing the validator and a detached
+exact-candidate checkout. Exact candidate selection plus complete review context permits only the
+pre-M4 observation stage. Record actual observations and prerequisite dispositions before M4;
+coherent M4 approval then permits M5 scenarios and final disposition. Run
+`python -m examples.m5_decision_record preflight` between stages. The inspector and preflight
+reject inconsistent records, dirty/substituted roots and control-tool disappearance; neither
+authenticates the reviewer nor grants authority.
 
 - [ ] Repeat the passing, failing, malformed-input, recovery and report-handoff scenarios
       against the exact release candidate and retain the results.
@@ -239,6 +241,7 @@ For each phase, copy this record into its dated review packet:
 - Validation conclusion:
 - Decision: pending / approve / approve with conditions / request changes / defer
 - Conditions or defects, owner and due date:
+- Exact decision IDs covered by each owned action:
 - Actual response (verbatim) and response date/time:
 - Recheck evidence and condition closure, if applicable:
 

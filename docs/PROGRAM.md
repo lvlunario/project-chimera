@@ -21,7 +21,7 @@ The 100-developer framing expresses ambition, not actual staffing or throughput.
 | P4 | Verification evidence | Requirement mapping, reproducible JSON/HTML reports, missing-evidence detection | In progress; canonical reports, deterministic handoff, missing-evidence control and exact-candidate preparation implemented; overdue gate disposition pending |
 | P5 | Operator product | API and accessible dashboard; end-to-end acceptance tests | In progress; API/dashboard, investigation views, handoff download, first-focus bypass/contextual run names, automated Chromium controls and operator worksheet implemented; manual-device, screen-reader and operator acceptance pending |
 | P6 | AI assistance | Provider adapter, bounded permissions, evaluation dataset and measured baseline comparison | Planned |
-| P7 | Release | Reproducible deployment, performance results, threat model, demo and operator guide | In progress; release controls implemented and candidate `b6b6878` retained in v4; M4 missed/pending after its November 28 baseline closed, sponsor decision pending, M5 at risk |
+| P7 | Release | Reproducible deployment, performance results, threat model, demo and operator guide | In progress; release controls implemented and candidate `b6b6878` retained in v4; M4 and M5 missed/pending, sponsor decision and release authority absent |
 
 Prototype delivery target: December 12, 2026 (Asia/Manila). See [dated roadmap](ROADMAP.md).
 This supersedes the original undated plan. Dates are delivery targets; passing evidence and
@@ -45,14 +45,20 @@ AI assistance cannot decide that missing evidence is a passing verification.
 - Avoid paid infrastructure and live hardware operations until separately authorized.
 
 ## Next tasks
-Current direction, December 9: the October 17 M2 exact-candidate disposition is fifty-three
-days late. M3 missed its November 7 baseline and is thirty-two days late because no Leo walkthrough,
+Current direction, December 12: the October 17 M2 exact-candidate disposition is fifty-six
+days late. M3 missed its November 7 baseline and is thirty-five days late because no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not an engineering blocker and not implied acceptance. The
 [November 2 weekly review](reviews/2026-11-02.md) remains the 25–30 minute runbook, but its
 pinned SHA is historical. Record actual operator and accessibility observations for the
 bounded dashboard tracked in [issue #19](https://github.com/lvlunario/project-chimera/issues/19)
 before P5 acceptance; keep P3/P4/P5 pending.
+
+M5 reached its December 12 baseline without the required sponsor observations, phase/M4
+dispositions or final response and is therefore missed/pending, not accepted. Issue #46 corrects
+the acceptance runbook's single-checkout tool disappearance and circular M4 activation gate with
+a staged two-root preflight. Engineering preparation may continue, but no tag, merge, release or
+acceptance may be inferred from the corrected launch controls.
 
 P7's first retained engineering nominee is now historical. Exact candidate
 [`04606a4`](https://github.com/lvlunario/project-chimera/commit/04606a4b87c270fdce37fd3673ec18c74af82a54)
@@ -242,6 +248,13 @@ The [December 9 M5 acceptance session](reviews/2026-12-09-m5-acceptance-session.
 substitution, incomplete M4-to-M5 transitions and acceptance with missing scenarios while
 preserving every current decision as pending. Record coherence is not sponsor authentication,
 trusted time, acceptance, release or deployment authority.
+
+The December 12 launch-control correction, tracked in
+[issue #46](https://github.com/lvlunario/project-chimera/issues/46), keeps the program validator
+and exact candidate in distinct clean roots, reports the next permitted stage, repeats Git/root
+identity checks and requires each conditional disposition to be covered by an owned action's
+exact decision IDs. It fixes session execution and decision-integrity defects without performing
+the human session or altering retained v4.
 
 The [December 2 alert triage](reviews/2026-12-02-codeql-alert-triage.md) records four identical
 `py/overly-permissive-file` annotations in test-only `os.open` race wrappers. Commit `3241f62`
