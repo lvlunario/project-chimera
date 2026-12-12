@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "source_date_epoch": 946684800,
+  "source_mtime_epochs": [
+    978307200,
+    1735689600
+  ],
+  "python_hash_seeds": [
+    "1",
+    "777"
+  ],
+  "source_files": [
+    "LICENSE",
+    "README.md",
+    "pyproject.toml"
+  ],
+  "source_directories": [
+    "chimera"
+  ],
+  "build_tools": {
+    "packaging": "26.4",
+    "setuptools": "84.2.1",
+    "wheel": "0.48.0"
+  },
+  "pip_flags": [
+    "--disable-pip-version-check",
+    "--no-cache-dir",
+    "--no-index",
+    "--no-deps",
+    "--no-build-isolation"
+  ],
+  "claim": "same-source-same-host-interpreter-pinned-toolchain"
+}
