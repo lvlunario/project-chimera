@@ -172,7 +172,12 @@ Decision: **Pending**. Actual observations/conditions: **Not yet recorded**.
 Record approve/change/defer. Deferring P6 does not block the December prototype.
 Decision: **Pending**. Actual observations/conditions: **Not yet recorded**.
 
-## P7 — Release / M4 November 28 and M5 December 12 (baselines reached; dispositions pending)
+## P7 — Release / M4 November 28 and M5 December 12 (planned)
+
+**Current status (December 12): both baselines were reached; M4 and M5 dispositions remain
+missed/pending.** The heading retains the exact reviewed guide contract used by the immutable
+candidate-readiness evidence; current status is recorded separately rather than rewriting that
+candidate-bound control input.
 
 ### M4: permission to enter final acceptance testing
 
