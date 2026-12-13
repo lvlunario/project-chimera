@@ -1,5 +1,25 @@
 # Architecture decision 0001: deterministic core first
 
+## Decision 0043: bind performed M5 scenarios to local evidence bytes
+
+December 13, 2026. M5 evidence-integrity hardening; no candidate, observation, phase, release or
+acceptance claim.
+
+Require each performed scenario to name one unique, normalized relative POSIX path beneath an
+explicit evidence root. A read-only verifier validates the decision record, walks every path
+descriptor-relatively without following symbolic links, accepts only bounded regular files,
+streams SHA-256 and rechecks root, directory-entry, file identity, size and timestamps while
+descriptors remain live. Both passed and failed performed scenarios require real matching bytes;
+unperformed scenarios carry none. Preflight requires the evidence root after scenario activity
+and keeps it outside both source roots.
+
+This closes the gap where a syntactically valid digest could advance the session even when its
+referenced file was absent or different. Limits are 16 MiB per file, 64 MiB in aggregate and
+512 characters per reference. The check establishes local path/content/digest agreement at
+inspection only. It does not authenticate the producer, reviewer or clock, validate scenario
+semantics or source measurements, resist a hostile privileged host, grant sponsor authority or
+authorize merge, tag, release or deployment.
+
 ## Decision 0042: separate session control from the exact candidate
 
 December 12, 2026. M5 launch-control correction; no candidate, observation, phase, release or
@@ -21,9 +41,9 @@ exact `decision_ids`, so one unrelated action cannot satisfy several unstated co
 
 This corrects a deterministic runbook defect: switching the only checkout to retained v4 removed
 the newer validator, and requiring M4 before the observations needed for M4 created an activation
-deadlock. Preflight proves local checkout coherence only. It does not verify referenced evidence
-bytes, authenticate reviewer/time, perform observations, decide a gate, merge, tag, release or
-deploy.
+deadlock. Preflight proves local checkout coherence and, after Decision 0043, referenced local
+evidence-byte agreement. It does not authenticate reviewer/time, perform observations, decide a
+gate, merge, tag, release or deploy.
 
 ## Decision 0041: validate decision-record coherence without creating authority
 

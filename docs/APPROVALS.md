@@ -215,9 +215,12 @@ distinct clean roots: a current program-control checkout containing the validato
 exact-candidate checkout. Exact candidate selection plus complete review context permits only the
 pre-M4 observation stage. Record actual observations and prerequisite dispositions before M4;
 coherent M4 approval then permits M5 scenarios and final disposition. Run
-`python -m examples.m5_decision_record preflight` between stages. The inspector and preflight
-reject inconsistent records, dirty/substituted roots and control-tool disappearance; neither
-authenticates the reviewer nor grants authority.
+`python -m examples.m5_decision_record preflight` between stages. After any scenario is performed,
+retain its relative-path evidence beneath one private outside-checkout root, run
+`verify-evidence`, and supply that root to preflight with `--evidence-root`. The controls reject
+inconsistent records, dirty/substituted roots, control-tool disappearance, unsafe evidence paths
+and byte/digest disagreement; they do not authenticate reviewer/producer/time, validate scenario
+meaning or grant authority.
 
 - [ ] Repeat the passing, failing, malformed-input, recovery and report-handoff scenarios
       against the exact release candidate and retain the results.

@@ -21,6 +21,9 @@ from typing import Any
 RETAINED_V4_SHA = "b6b6878a3c4fdc700683508a19b5a5bc2e178671"
 RETAINED_V4_NOMINATION = "docs/m4-candidate-nomination-v4.json"
 MAX_RECORD_BYTES = 64 * 1024
+MAX_EVIDENCE_BYTES = 16 * 1024 * 1024
+MAX_TOTAL_EVIDENCE_BYTES = 64 * 1024 * 1024
+MAX_EVIDENCE_REFERENCE_LENGTH = 512
 SHA_PATTERN = re.compile(r"[0-9a-f]{40}\Z")
 DIGEST_PATTERN = re.compile(r"[0-9a-f]{64}\Z")
 DATE_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
@@ -174,6 +177,7 @@ def _validate_candidate(candidate: dict[str, Any]) -> str:
 
 def _validate_scenarios(scenarios: dict[str, Any]) -> bool:
     all_passed = True
+    references: set[str] = set()
     for scenario_id in SCENARIO_IDS:
         scenario = _exact_object(
             scenarios[scenario_id], {"status", "evidence", "sha256"},
@@ -195,6 +199,10 @@ def _validate_scenarios(scenarios: dict[str, Any]) -> bool:
                 raise DecisionRecordError(
                     f"performed scenario {scenario_id} requires evidence and SHA-256"
                 )
+            _evidence_parts(evidence, f"scenarios.{scenario_id}.evidence")
+            if evidence in references:
+                raise DecisionRecordError("performed scenarios require unique evidence references")
+            references.add(evidence)
         all_passed = all_passed and status_value == "passed"
     return all_passed
 
@@ -546,6 +554,244 @@ def _root_matches(path: Path, descriptor: int, identity: tuple[int, int]) -> boo
     )
 
 
+def _evidence_parts(reference: str, label: str = "evidence reference") -> tuple[str, ...]:
+    if (
+        type(reference) is not str
+        or not reference
+        or len(reference) > MAX_EVIDENCE_REFERENCE_LENGTH
+        or "\\" in reference
+        or "\x00" in reference
+        or reference.startswith("/")
+    ):
+        raise DecisionRecordError(f"{label} must be a bounded relative POSIX path")
+    parts = tuple(reference.split("/"))
+    if any(part in {"", ".", ".."} for part in parts):
+        raise DecisionRecordError(f"{label} must be a normalized relative POSIX path")
+    return parts
+
+
+def _stable_file_metadata(metadata: os.stat_result) -> tuple[int, ...]:
+    return (
+        metadata.st_dev, metadata.st_ino, metadata.st_mode, metadata.st_size,
+        metadata.st_mtime_ns, metadata.st_ctime_ns,
+    )
+
+
+def _open_evidence_root(path: Path) -> tuple[
+    int, tuple[int, int], list[int], list[tuple[int, str, int, tuple[int, int]]]
+]:
+    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    descriptors: list[int] = []
+    chain: list[tuple[int, str, int, tuple[int, int]]] = []
+    try:
+        parent = os.open(os.path.sep, flags)
+        descriptors.append(parent)
+        for component in path.parts[1:]:
+            descriptor = os.open(component, flags, dir_fd=parent)
+            descriptors.append(descriptor)
+            metadata = os.fstat(descriptor)
+            live = os.stat(component, dir_fd=parent, follow_symlinks=False)
+            identity = _identity(metadata)
+            if (
+                not stat.S_ISDIR(metadata.st_mode)
+                or not stat.S_ISDIR(live.st_mode)
+                or _identity(live) != identity
+            ):
+                raise DecisionRecordError(
+                    "evidence root contains a changed or symbolic component"
+                )
+            chain.append((parent, component, descriptor, identity))
+            parent = descriptor
+        metadata = os.fstat(parent)
+        identity = _identity(metadata)
+        if not stat.S_ISDIR(metadata.st_mode):
+            raise DecisionRecordError("evidence root is not a real directory")
+        return parent, identity, descriptors, chain
+    except OSError as exc:
+        for descriptor in reversed(descriptors):
+            os.close(descriptor)
+        raise DecisionRecordError(
+            "evidence root must be an available path without symbolic components"
+        ) from exc
+    except DecisionRecordError:
+        for descriptor in reversed(descriptors):
+            os.close(descriptor)
+        raise
+
+
+def _evidence_root_matches(
+    root_descriptor: int, root_identity: tuple[int, int],
+    chain: list[tuple[int, str, int, tuple[int, int]]],
+) -> bool:
+    try:
+        root_metadata = os.fstat(root_descriptor)
+        if not stat.S_ISDIR(root_metadata.st_mode) or _identity(root_metadata) != root_identity:
+            return False
+        for parent, component, descriptor, identity in chain:
+            opened = os.fstat(descriptor)
+            live = os.stat(component, dir_fd=parent, follow_symlinks=False)
+            if (
+                not stat.S_ISDIR(opened.st_mode)
+                or not stat.S_ISDIR(live.st_mode)
+                or _identity(opened) != identity
+                or _identity(live) != identity
+            ):
+                return False
+    except OSError:
+        return False
+    return True
+
+
+def _verify_one_evidence(root_descriptor: int,
+                         root_identity: tuple[int, int], reference: str,
+                         expected_digest: str, aggregate_remaining: int,
+                         root_chain: list[tuple[int, str, int, tuple[int, int]]]) -> int:
+    parts = _evidence_parts(reference)
+    descriptors: list[int] = []
+    parent_descriptor = root_descriptor
+    parent_entries: list[tuple[int, str, tuple[int, int]]] = []
+    file_descriptor: int | None = None
+    try:
+        for component in parts[:-1]:
+            try:
+                descriptor = os.open(
+                    component,
+                    os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+                    | getattr(os, "O_NOFOLLOW", 0),
+                    dir_fd=parent_descriptor,
+                )
+            except OSError as exc:
+                raise DecisionRecordError(
+                    f"evidence directory is unavailable or symbolic: {reference}"
+                ) from exc
+            descriptors.append(descriptor)
+            metadata = os.fstat(descriptor)
+            identity = _identity(metadata)
+            if not stat.S_ISDIR(metadata.st_mode):
+                raise DecisionRecordError(
+                    f"evidence path component is not a directory: {reference}"
+                )
+            parent_entries.append((parent_descriptor, component, identity))
+            parent_descriptor = descriptor
+
+        try:
+            file_descriptor = os.open(
+                parts[-1],
+                os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+                | getattr(os, "O_NONBLOCK", 0),
+                dir_fd=parent_descriptor,
+            )
+        except OSError as exc:
+            raise DecisionRecordError(
+                f"evidence file is unavailable or symbolic: {reference}"
+            ) from exc
+        before = os.fstat(file_descriptor)
+        if not stat.S_ISREG(before.st_mode):
+            raise DecisionRecordError(f"evidence must be a regular file: {reference}")
+        if before.st_size > MAX_EVIDENCE_BYTES:
+            raise DecisionRecordError(
+                f"evidence exceeds the 16 MiB file limit: {reference}"
+            )
+        if before.st_size > aggregate_remaining:
+            raise DecisionRecordError(
+                "performed evidence exceeds the 64 MiB aggregate limit"
+            )
+        read_limit = min(MAX_EVIDENCE_BYTES, aggregate_remaining)
+        stable_before = _stable_file_metadata(before)
+        digest = hashlib.sha256()
+        bytes_read = 0
+        while True:
+            chunk = os.read(
+                file_descriptor,
+                min(1024 * 1024, read_limit + 1 - bytes_read),
+            )
+            if not chunk:
+                break
+            bytes_read += len(chunk)
+            if bytes_read > read_limit:
+                raise DecisionRecordError(
+                    "performed evidence exceeds its bounded read limit"
+                )
+            digest.update(chunk)
+        after = os.fstat(file_descriptor)
+        live = os.stat(parts[-1], dir_fd=parent_descriptor, follow_symlinks=False)
+        if (
+            _stable_file_metadata(after) != stable_before
+            or not stat.S_ISREG(live.st_mode)
+            or _identity(live) != _identity(before)
+            or bytes_read != before.st_size
+        ):
+            raise DecisionRecordError(f"evidence changed while it was read: {reference}")
+        for descriptor, component, identity in parent_entries:
+            try:
+                live_directory = os.stat(
+                    component, dir_fd=descriptor, follow_symlinks=False
+                )
+            except OSError as exc:
+                raise DecisionRecordError(
+                    f"evidence path changed while it was read: {reference}"
+                ) from exc
+            if (
+                not stat.S_ISDIR(live_directory.st_mode)
+                or _identity(live_directory) != identity
+            ):
+                raise DecisionRecordError(
+                    f"evidence path changed while it was read: {reference}"
+                )
+        if not _evidence_root_matches(root_descriptor, root_identity, root_chain):
+            raise DecisionRecordError("evidence root changed during verification")
+        if digest.hexdigest() != expected_digest:
+            raise DecisionRecordError(f"evidence SHA-256 mismatch: {reference}")
+        return bytes_read
+    except OSError as exc:
+        raise DecisionRecordError(f"evidence cannot be read safely: {reference}") from exc
+    finally:
+        if file_descriptor is not None:
+            os.close(file_descriptor)
+        for descriptor in reversed(descriptors):
+            os.close(descriptor)
+
+
+def verify_evidence_content(record: dict[str, Any], evidence_root_value: str | Path
+                            ) -> tuple[tuple[str, str, int], ...]:
+    """Verify performed scenario bytes against their recorded SHA-256 values."""
+    validate_record(record)
+    root_input = Path(evidence_root_value)
+    if (
+        not root_input.is_absolute()
+        or os.path.normpath(os.fspath(root_input)) != os.fspath(root_input)
+    ):
+        raise DecisionRecordError("evidence root must be an absolute normalized path")
+    root_descriptor, root_identity, root_descriptors, root_chain = _open_evidence_root(
+        root_input
+    )
+    verified: list[tuple[str, str, int]] = []
+    total_bytes = 0
+    try:
+        for scenario_id in SCENARIO_IDS:
+            scenario = record["scenarios"][scenario_id]
+            if scenario["status"] == "not_performed":
+                continue
+            size = _verify_one_evidence(
+                root_descriptor, root_identity,
+                scenario["evidence"], scenario["sha256"],
+                MAX_TOTAL_EVIDENCE_BYTES - total_bytes,
+                root_chain,
+            )
+            total_bytes += size
+            if total_bytes > MAX_TOTAL_EVIDENCE_BYTES:
+                raise DecisionRecordError(
+                    "performed evidence exceeds the 64 MiB aggregate limit"
+                )
+            verified.append((scenario_id, scenario["sha256"], size))
+        if not _evidence_root_matches(root_descriptor, root_identity, root_chain):
+            raise DecisionRecordError("evidence root changed during verification")
+    finally:
+        for descriptor in reversed(root_descriptors):
+            os.close(descriptor)
+    return tuple(verified)
+
+
 def _git_snapshot(root: Path, label: str) -> tuple[str, str]:
     commands = (
         ("top level", ["rev-parse", "--show-toplevel"]),
@@ -618,7 +864,9 @@ def session_stage(record: dict[str, Any]) -> str:
 
 
 def preflight_session(record_path_value: str | Path, control_root_value: str | Path,
-                      candidate_root_value: str | Path) -> tuple[dict[str, Any], str, str]:
+                      candidate_root_value: str | Path,
+                      evidence_root_value: str | Path | None = None
+                      ) -> tuple[dict[str, Any], str, str]:
     """Validate a two-root session without creating a sponsor decision."""
     record_path = Path(record_path_value)
     record = load_record(record_path)
@@ -644,6 +892,25 @@ def preflight_session(record_path_value: str | Path, control_root_value: str | P
             raise DecisionRecordError("control root does not contain the executing validator")
         if candidate_head != record["candidate"]["commit_sha"]:
             raise DecisionRecordError("candidate root HEAD does not match the decision record")
+        scenario_activity = any(
+            scenario["status"] != "not_performed"
+            for scenario in record["scenarios"].values()
+        )
+        if scenario_activity and evidence_root_value is None:
+            raise DecisionRecordError("performed scenarios require --evidence-root")
+        if evidence_root_value is not None:
+            try:
+                evidence_root = Path(evidence_root_value).resolve(strict=True)
+            except (OSError, RuntimeError) as exc:
+                raise DecisionRecordError("evidence root is unavailable") from exc
+            if (
+                evidence_root.is_relative_to(control_root)
+                or evidence_root.is_relative_to(candidate_root)
+            ):
+                raise DecisionRecordError(
+                    "evidence root must remain outside both source roots"
+                )
+            verify_evidence_content(record, evidence_root_value)
         stage = session_stage(record)
         if (
             not _root_matches(control_root, control_fd, control_identity)
@@ -697,6 +964,12 @@ def _parser() -> argparse.ArgumentParser:
     preflight.add_argument("record", type=Path)
     preflight.add_argument("--control-root", required=True, type=Path)
     preflight.add_argument("--candidate-root", required=True, type=Path)
+    preflight.add_argument("--evidence-root", type=Path)
+    verify = commands.add_parser(
+        "verify-evidence", help="verify performed scenario evidence content"
+    )
+    verify.add_argument("record", type=Path)
+    verify.add_argument("--evidence-root", required=True, type=Path)
     return parser
 
 
@@ -709,9 +982,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "inspect":
             record = load_record(args.record)
             _print_result(record, args.record)
-        else:
+        elif args.command == "preflight":
             record, stage, control_head = preflight_session(
-                args.record, args.control_root, args.candidate_root
+                args.record, args.control_root, args.candidate_root, args.evidence_root
             )
             _print_result(record, args.record)
             print(f"control-head: {control_head}")
@@ -720,6 +993,22 @@ def main(argv: list[str] | None = None) -> int:
             print("boundary: preflight only; no observation or sponsor decision is created")
             if stage.startswith("blocked_"):
                 return 1
+        else:
+            record = load_record(args.record)
+            verified = verify_evidence_content(record, args.evidence_root)
+            _print_result(record, args.record)
+            for scenario_id, digest, size in verified:
+                print(
+                    f"evidence: {scenario_id} verified sha256={digest} bytes={size}"
+                )
+            if verified:
+                print(f"evidence-content: verified ({len(verified)}/{len(verified)})")
+            else:
+                print("evidence-content: not-applicable (0 performed scenarios)")
+            print(
+                "boundary: local path/content/digest coherence only; "
+                "producer, time, semantics and authority are not proven"
+            )
     except DecisionRecordError as exc:
         print(f"m5-decision-record: {exc}", file=sys.stderr)
         return 2

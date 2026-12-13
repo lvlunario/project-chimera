@@ -26,12 +26,14 @@ time, merge, tag, release, deploy or close integration-held issues.
 
 ## 0–10 minutes — establish distinct clean roots and select a candidate
 
-Set absolute paths appropriate for the trusted workstation; all three must be distinct:
+Set absolute paths appropriate for the trusted workstation. The Git roots must be distinct;
+the decision record and evidence root must stay outside both:
 
 ```bash
 CONTROL_ROOT=/absolute/path/to/chimera-program-control
 CANDIDATE_ROOT=/absolute/path/to/chimera-retained-v4
 DECISION_RECORD=/absolute/path/to/private/chimera-m5-decision.json
+EVIDENCE_ROOT=/absolute/path/to/private/chimera-m5-evidence
 ```
 
 Create the detached candidate worktree without changing the control checkout:
@@ -107,13 +109,25 @@ source roots:
 | `handoff_reinspection` | Exported handoff independently reinspects with the same identity. |
 | `operator_dashboard` | Read-only dashboard navigation and evidence links work as observed. |
 
-For every performed scenario, record its reference and SHA-256. `passed` means the documented
+For every performed scenario, store a bounded regular evidence file beneath `EVIDENCE_ROOT` and
+record its unique normalized relative POSIX reference plus SHA-256. `passed` means the documented
 expected behavior occurred, including controlled FAIL behavior; `failed` means it did not.
-`not_performed` cannot carry evidence. The v1 inspector checks record coherence and digest shape;
-it does not yet open referenced evidence bytes or prove their producer.
+`not_performed` cannot carry evidence. Verify the actual referenced bytes from `CONTROL_ROOT`:
 
-Run `inspect` and `preflight` again from `CONTROL_ROOT`. All scenarios passed with M4 approved
-produces `session-stage: m5_disposition_ready`. A failed scenario produces
+```bash
+(cd "$CONTROL_ROOT" && python -m examples.m5_decision_record verify-evidence \
+  "$DECISION_RECORD" --evidence-root "$EVIDENCE_ROOT")
+(cd "$CONTROL_ROOT" && python -m examples.m5_decision_record preflight \
+  "$DECISION_RECORD" --control-root "$CONTROL_ROOT" \
+  --candidate-root "$CANDIDATE_ROOT" --evidence-root "$EVIDENCE_ROOT")
+```
+
+The verifier rejects escape, ambiguous or duplicate references, symbolic path components,
+non-regular/missing/changed/oversized files and digest mismatch. It proves local byte agreement
+at inspection only—not producer identity, trusted time, scenario semantics or source measurement.
+
+Run `inspect` and the evidence-gated `preflight` again from `CONTROL_ROOT`. Passing all scenarios
+with M4 approved produces `session-stage: m5_disposition_ready`. A failed scenario produces
 `blocked_by_scenario`; do not record acceptance.
 
 ## 50–60 minutes — final disposition and preservation
@@ -123,9 +137,11 @@ Record Leo's actual response verbatim and choose one allowed M5 result: `accept`
 owned actions, run the inspector and preflight once more, and preserve the record plus printed
 semantic SHA-256 with the actual evidence. Do not commit sensitive personal data.
 
-The final preflight stage is `disposition_recorded`; it does not mean accepted. The digest binds
-canonical record meaning, not reviewer identity, clock, referenced evidence content, source
-measurement or legal authority. A valid record creates no tag, release or deployment.
+The final preflight must again include `--evidence-root "$EVIDENCE_ROOT"`. Its stage is
+`disposition_recorded`; it does not mean accepted. The semantic digest binds canonical record
+meaning and the evidence verifier separately checks referenced local content. Neither proves
+reviewer/producer identity, clock, scenario meaning, source measurement or legal authority. A
+valid record creates no tag, release or deployment.
 
 ## Current unperformed state
 

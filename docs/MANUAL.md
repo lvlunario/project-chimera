@@ -973,8 +973,17 @@ python -m examples.m5_decision_record inspect /tmp/chimera-m5-decision.json
 
 The initial record is intentionally all pending/not performed. Version 1 has exact fields for
 candidate choice, reviewer context, three human observations, nine final scenarios, D-004–006,
-P3/P4/P5, residual risk, M4/M5 and owned conditional actions. Performed scenarios require an
-evidence reference and SHA-256. The inspector fails closed on unknown fields, permissive type
+P3/P4/P5, residual risk, M4/M5 and owned conditional actions. Performed scenarios require a
+unique normalized relative POSIX evidence reference and SHA-256. After scenario execution,
+verify the referenced bytes beneath one private outside-checkout root:
+
+```bash
+python -m examples.m5_decision_record verify-evidence \
+  /tmp/chimera-m5-decision.json --evidence-root /absolute/path/to/private/m5-evidence
+```
+
+The verifier follows no symbolic links, accepts only bounded regular files and checks both passed
+and failed performed scenarios. The inspector fails closed on unknown fields, permissive type
 coercion, naïve timestamps, candidate substitution, missing review context, inconsistent gates,
 unperformed acceptance scenarios and conditional decisions without an owner/date.
 
@@ -1355,7 +1364,8 @@ M4 decision still determines whether it may enter final acceptance testing.
 The [M5 session](reviews/2026-12-09-m5-acceptance-session.md) deliberately separates the current
 program-control checkout from the exact candidate. Never switch the control checkout to retained
 v4: that older candidate does not contain the newer decision validator. Keep the private decision
-record outside both Git roots, select the exact candidate with complete review context, and run:
+record and evidence root outside both Git roots, select the exact candidate with complete review
+context, and run:
 
 ```bash
 (cd "$CONTROL_ROOT" && python -m examples.m5_decision_record preflight \
@@ -1363,12 +1373,18 @@ record outside both Git roots, select the exact candidate with complete review c
   --candidate-root "$CANDIDATE_ROOT")
 ```
 
+Before scenario activity, no evidence root is needed. Once any scenario is performed, add
+`--evidence-root "$EVIDENCE_ROOT"`; preflight then refuses missing, escaped, symbolic, changed,
+oversized or digest-mismatched evidence and an evidence root inside either checkout.
+
 `observation_ready` permits the pre-M4 human exercise, not M5 acceptance. After actual
 observations and prerequisite dispositions, coherent M4 approval advances to
 `m5_scenario_ready`; all passing final scenarios advance to `m5_disposition_ready`. A final
 response produces `disposition_recorded`, which may still mean request changes or defer. Every
 conditional disposition must be named in an owned action's `decision_ids`. Preflight writes
-nothing and creates no observation, decision, tag, release or deployment.
+nothing and creates no observation, decision, tag, release or deployment. Evidence verification
+proves local byte/digest agreement at inspection, not producer identity, trusted time, scenario
+semantics, measurement authenticity or sponsor authority.
 
 The current corrected program record is
 [`docs/m4-candidate-nomination-v4.json`](m4-candidate-nomination-v4.json). It names exact

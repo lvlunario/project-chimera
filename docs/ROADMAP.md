@@ -8,10 +8,10 @@ remain unperformed. Original dates below are unchanged; M0's scope decision was 
 September 22, three days after its September 19 target. Downstream forecasts
 remain October 3/17, November 7/28 and December 12 with no baseline movement.
 
-## Status update — December 12, 2026
+## Status update — December 13, 2026
 
-The October 17 M2 baseline was missed by fifty-six days. M3 November 7 is **missed and red,
-thirty-five days late**. The engineering vertical, acceptance-preparation workspace, read-only
+The October 17 M2 baseline was missed by fifty-seven days. M3 November 7 is **missed and red,
+thirty-six days late**. The engineering vertical, acceptance-preparation workspace, read-only
 dashboard and evidence controls are implemented and verified, but no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not a change to the original baseline. Recovery remains: freeze feature scope,
@@ -136,9 +136,8 @@ release-control job. The separate disposition aid recommends `ready for M4 revie
 
 The November 28 baseline closed without the required sponsor observations or authority. M4 is
 therefore **missed/pending** as of the November 29 reconciliation; it is not a failed candidate
-and not approved. The baseline has not moved. M5 December 12 is three days away and at risk;
-use the remaining window for the assisted review, critical correction only if observed,
-stabilization and acceptance.
+and not approved. A December 9 status review recorded M5 December 12 as three days away and at
+risk; that window then closed without sponsor disposition. The baseline has not moved.
 
 November 29 hosted-CI stabilization pins `packaging==26.4`, `setuptools==84.2.1` and
 `wheel==0.48.0` for wheel preparation. Push run 46252471070 and PR run 46252474850 passed the
@@ -190,6 +189,13 @@ distinct clean exact-SHA checkout. The staged sequence permits observations befo
 scenarios on coherent M4 approval and requires explicit action-to-decision binding. This removes
 tool-disappearance and activation-deadlock defects; it does not perform the overdue sponsor
 session or change the missed/pending M5 outcome.
+
+December 13 closes the remaining machine-checkable evidence-reference gap before any sponsor
+session occurs. Performed scenarios now require unique portable relative references whose bounded
+regular-file bytes match their recorded SHA-256 beneath one outside-checkout root; preflight
+requires this verification once scenario activity begins. The control detects missing, escaped,
+symbolic, changed, oversized and mismatched content. It does not authenticate who produced or
+reviewed evidence, establish trusted time or scenario meaning, or change M4/M5 missed/pending.
 
 Candidate-bound changes still require a new candidate rehearsal, hosted evidence, retained
 archive and superseding nomination. Automation cannot substitute for human acceptance.

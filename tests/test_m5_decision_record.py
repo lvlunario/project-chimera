@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -203,6 +204,199 @@ class M5DecisionRecordTests(unittest.TestCase):
                 record.DecisionRecordError
             ):
                 record.validate_record(value)
+
+    def test_performed_evidence_references_are_portable_unique_relative_paths(self):
+        invalid_references = (
+            "/absolute.json", "../escape.json", "nested/../escape.json",
+            "nested/./result.json", "nested//result.json", "nested\\result.json",
+            "result.json/", "x" * (record.MAX_EVIDENCE_REFERENCE_LENGTH + 1),
+        )
+        for reference in invalid_references:
+            value = completed_record()
+            value["scenarios"]["passing_workflow"]["evidence"] = reference
+            with self.subTest(reference=reference), self.assertRaises(
+                record.DecisionRecordError
+            ):
+                record.validate_record(value)
+        duplicate = completed_record()
+        duplicate["scenarios"]["passing_workflow"]["evidence"] = (
+            duplicate["scenarios"]["clean_install"]["evidence"]
+        )
+        with self.assertRaises(record.DecisionRecordError):
+            record.validate_record(duplicate)
+
+    def test_verify_evidence_hashes_passed_and_failed_scenarios(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            nested = root / "scenario"
+            nested.mkdir()
+            passed = nested / "passed.json"
+            failed = root / "failed.txt"
+            passed.write_bytes(b'{"outcome":"pass"}\n')
+            failed.write_bytes(b"expected controlled failure\n")
+            value = record.pending_record()
+            value["candidate"] = completed_record()["candidate"]
+            value["review"] = completed_record()["review"]
+            value["scenarios"]["passing_workflow"] = {
+                "status": "passed", "evidence": "scenario/passed.json",
+                "sha256": hashlib.sha256(passed.read_bytes()).hexdigest(),
+            }
+            value["scenarios"]["natural_failure"] = {
+                "status": "failed", "evidence": "failed.txt",
+                "sha256": hashlib.sha256(failed.read_bytes()).hexdigest(),
+            }
+            verified = record.verify_evidence_content(value, root)
+            self.assertEqual(("passing_workflow", "natural_failure"), tuple(
+                scenario_id for scenario_id, _, _ in verified
+            ))
+            self.assertEqual((19, 28), tuple(size for _, _, size in verified))
+            self.assertEqual("observation_ready", record.session_stage(value))
+
+    def test_verify_evidence_handles_none_missing_mismatch_and_oversize(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            self.assertEqual((), record.verify_evidence_content(record.pending_record(), root))
+            value = record.pending_record()
+            value["candidate"] = completed_record()["candidate"]
+            value["review"] = completed_record()["review"]
+            value["scenarios"]["passing_workflow"] = {
+                "status": "passed", "evidence": "result.json", "sha256": "a" * 64,
+            }
+            with self.assertRaises(record.DecisionRecordError):
+                record.verify_evidence_content(value, root)
+            path = root / "result.json"
+            path.write_bytes(b"wrong")
+            with self.assertRaises(record.DecisionRecordError):
+                record.verify_evidence_content(value, root)
+            with patch.object(record, "MAX_EVIDENCE_BYTES", 4):
+                with self.assertRaises(record.DecisionRecordError):
+                    record.verify_evidence_content(value, root)
+            with self.assertRaises(record.DecisionRecordError):
+                record.verify_evidence_content(record.pending_record(), Path("relative"))
+
+            first = root / "first.bin"
+            second = root / "second.bin"
+            first.write_bytes(b"123")
+            second.write_bytes(b"456")
+            aggregate = record.pending_record()
+            aggregate["candidate"] = completed_record()["candidate"]
+            aggregate["review"] = completed_record()["review"]
+            aggregate["scenarios"]["passing_workflow"] = {
+                "status": "passed", "evidence": "first.bin",
+                "sha256": hashlib.sha256(b"123").hexdigest(),
+            }
+            aggregate["scenarios"]["natural_failure"] = {
+                "status": "failed", "evidence": "second.bin",
+                "sha256": hashlib.sha256(b"456").hexdigest(),
+            }
+            original_read = os.read
+            read_calls = 0
+
+            def count_reads(descriptor, size):
+                nonlocal read_calls
+                read_calls += 1
+                return original_read(descriptor, size)
+
+            with patch.object(record, "MAX_TOTAL_EVIDENCE_BYTES", 5), patch.object(
+                record.os, "read", side_effect=count_reads
+            ):
+                with self.assertRaises(record.DecisionRecordError):
+                    record.verify_evidence_content(aggregate, root)
+            self.assertEqual(2, read_calls)
+
+    @unittest.skipIf(not hasattr(os, "symlink"), "symbolic links unavailable")
+    def test_verify_evidence_refuses_symbolic_root_components_and_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory).resolve()
+            real = base / "real"
+            real.mkdir()
+            payload = real / "result.json"
+            payload.write_bytes(b"content")
+            value = record.pending_record()
+            value["candidate"] = completed_record()["candidate"]
+            value["review"] = completed_record()["review"]
+            value["scenarios"]["passing_workflow"] = {
+                "status": "passed", "evidence": "result.json",
+                "sha256": hashlib.sha256(b"content").hexdigest(),
+            }
+            linked_root = base / "linked-root"
+            linked_root.symlink_to(real, target_is_directory=True)
+            with self.assertRaises(record.DecisionRecordError):
+                record.verify_evidence_content(value, linked_root)
+            nested_root = real / "root"
+            nested_root.mkdir()
+            (nested_root / "result.json").write_bytes(b"content")
+            intermediate_link = base / "intermediate-link"
+            intermediate_link.symlink_to(real, target_is_directory=True)
+            with self.assertRaises(record.DecisionRecordError):
+                record.verify_evidence_content(value, intermediate_link / "root")
+            link = real / "linked.json"
+            link.symlink_to(payload)
+            value["scenarios"]["passing_workflow"]["evidence"] = "linked.json"
+            with self.assertRaises(record.DecisionRecordError):
+                record.verify_evidence_content(value, real)
+            directory_link = real / "nested"
+            directory_link.symlink_to(real, target_is_directory=True)
+            value["scenarios"]["passing_workflow"]["evidence"] = "nested/result.json"
+            with self.assertRaises(record.DecisionRecordError):
+                record.verify_evidence_content(value, real)
+
+    @unittest.skipIf(os.name == "nt", "special-file test requires POSIX")
+    def test_verify_evidence_refuses_fifo_without_blocking(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            os.mkfifo(root / "evidence.pipe")
+            value = record.pending_record()
+            value["candidate"] = completed_record()["candidate"]
+            value["review"] = completed_record()["review"]
+            value["scenarios"]["passing_workflow"] = {
+                "status": "passed", "evidence": "evidence.pipe", "sha256": "a" * 64,
+            }
+            with self.assertRaises(record.DecisionRecordError):
+                record.verify_evidence_content(value, root)
+
+    @unittest.skipIf(os.name == "nt", "replacement test requires POSIX")
+    def test_verify_evidence_detects_live_path_replacement(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            path = root / "result.json"
+            path.write_bytes(b"original")
+            value = record.pending_record()
+            value["candidate"] = completed_record()["candidate"]
+            value["review"] = completed_record()["review"]
+            value["scenarios"]["passing_workflow"] = {
+                "status": "passed", "evidence": "result.json",
+                "sha256": hashlib.sha256(b"original").hexdigest(),
+            }
+            original_read = os.read
+            replaced = False
+
+            def replace_after_read(descriptor, size):
+                nonlocal replaced
+                content = original_read(descriptor, size)
+                if content and not replaced:
+                    replaced = True
+                    path.unlink()
+                    path.write_bytes(b"replacement")
+                return content
+
+            with patch.object(record.os, "read", side_effect=replace_after_read):
+                with self.assertRaises(record.DecisionRecordError):
+                    record.verify_evidence_content(value, root)
+            self.assertTrue(replaced)
+
+    def test_verify_evidence_cli_reports_verified_and_not_applicable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            pending = root / "pending.json"
+            pending.write_bytes(record.canonical_bytes(record.pending_record()))
+            result = subprocess.run([
+                sys.executable, "-m", "examples.m5_decision_record", "verify-evidence",
+                str(pending), "--evidence-root", str(root),
+            ], cwd=ROOT, text=True, capture_output=True, check=False)
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertIn("not-applicable (0 performed scenarios)", result.stdout)
+            self.assertIn("authority are not proven", result.stdout)
 
     def test_unconditional_acceptance_rejects_observed_issue(self):
         value = completed_record()
@@ -414,6 +608,37 @@ class M5DecisionRecordTests(unittest.TestCase):
             self.assertEqual("observation_ready", stage)
             self.assertRegex(control_head, r"^[0-9a-f]{40}$")
 
+            evidence_root = root / "evidence"
+            evidence_root.mkdir()
+            payload = evidence_root / "scenario.json"
+            payload.write_bytes(b"performed scenario")
+            value["scenarios"]["passing_workflow"] = {
+                "status": "passed", "evidence": "scenario.json",
+                "sha256": hashlib.sha256(payload.read_bytes()).hexdigest(),
+            }
+            decision_path.write_bytes(record.canonical_bytes(value))
+            with self.assertRaises(record.DecisionRecordError):
+                record.preflight_session(decision_path, control, candidate)
+            _, stage, _ = record.preflight_session(
+                decision_path, control, candidate, evidence_root
+            )
+            self.assertEqual("observation_ready", stage)
+            inside_evidence = control / "evidence"
+            inside_evidence.mkdir()
+            (inside_evidence / "scenario.json").write_bytes(b"performed scenario")
+            subprocess.run(["git", "-C", str(control), "add", "."], check=True)
+            subprocess.run([
+                "git", "-C", str(control), "-c", "user.name=Test",
+                "-c", "user.email=test@example.invalid", "commit", "-qm",
+                "add inside evidence",
+            ], check=True)
+            with self.assertRaises(record.DecisionRecordError):
+                record.preflight_session(decision_path, control, candidate, inside_evidence)
+            value["scenarios"]["passing_workflow"] = {
+                "status": "not_performed", "evidence": None, "sha256": None,
+            }
+            decision_path.write_bytes(record.canonical_bytes(value))
+
             with self.assertRaises(record.DecisionRecordError):
                 record.preflight_session(decision_path, control, control)
             linked_record = root / "linked-decision.json"
@@ -572,6 +797,8 @@ class M5AcceptanceSessionContractTests(unittest.TestCase):
             "python -m examples.m5_decision_record prepare",
             "python -m examples.m5_decision_record inspect",
             "python -m examples.m5_decision_record preflight",
+            "python -m examples.m5_decision_record verify-evidence",
+            '--evidence-root "$EVIDENCE_ROOT"',
             "python -m unittest discover -s tests -q",
             "scripts/verify_clean_install.sh",
             "python -m examples.operator_acceptance_prep",

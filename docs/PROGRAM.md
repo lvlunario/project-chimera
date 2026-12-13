@@ -45,8 +45,8 @@ AI assistance cannot decide that missing evidence is a passing verification.
 - Avoid paid infrastructure and live hardware operations until separately authorized.
 
 ## Next tasks
-Current direction, December 12: the October 17 M2 exact-candidate disposition is fifty-six
-days late. M3 missed its November 7 baseline and is thirty-five days late because no Leo walkthrough,
+Current direction, December 13: the October 17 M2 exact-candidate disposition is fifty-seven
+days late. M3 missed its November 7 baseline and is thirty-six days late because no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not an engineering blocker and not implied acceptance. The
 [November 2 weekly review](reviews/2026-11-02.md) remains the 25–30 minute runbook, but its
@@ -255,6 +255,14 @@ and exact candidate in distinct clean roots, reports the next permitted stage, r
 identity checks and requires each conditional disposition to be covered by an owned action's
 exact decision IDs. It fixes session execution and decision-integrity defects without performing
 the human session or altering retained v4.
+
+The December 13 evidence-integrity increment, tracked in
+[issue #47](https://github.com/lvlunario/project-chimera/issues/47), verifies every performed
+scenario's referenced local bytes beneath one explicit outside-checkout root and makes that check
+mandatory in preflight after scenario activity. Descriptor-relative no-follow traversal, bounded
+regular-file reads, digest checks and live identity rechecks close the prior reference-only gap.
+This establishes local path/content agreement only; M4/M5, producer/reviewer identity, trusted
+time, scenario semantics, tag, merge, release and deployment authority remain absent.
 
 The [December 2 alert triage](reviews/2026-12-02-codeql-alert-triage.md) records four identical
 `py/overly-permissive-file` annotations in test-only `os.open` race wrappers. Commit `3241f62`

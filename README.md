@@ -30,7 +30,7 @@ entry point; the implementation has not been merged into `main`.
 | Ongoing changes, test evidence and next steps | [Daily engineering logs](https://github.com/lvlunario/project-chimera/tree/magnum-opus/development/docs/daily) |
 | Requirements and quality approach | [Requirements](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/REQUIREMENTS.md) · [Quality plan](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/QUALITY.md) |
 
-## Progress snapshot — December 12, 2026
+## Progress snapshot — December 13, 2026
 
 The development branch includes:
 
@@ -84,6 +84,9 @@ The development branch includes:
 - A bounded fix for [issue #28](https://github.com/lvlunario/project-chimera/issues/28) that
   preserves namespaced string blockers in a coherent failed rehearsal; the corrected exact
   candidate passed fresh local and hosted evidence before its separate superseding nomination.
+- A fail-closed M5 scenario-evidence verifier that binds every performed scenario's portable
+  relative reference to bounded regular-file bytes under an outside-checkout evidence root;
+  preflight requires this verification before a performed scenario can advance toward disposition.
 - An installable Python package and CI on Python 3.11 and 3.12, with reviewed full-SHA
   checkout/setup pins whose exact upstream releases declare the Node 24 action runtime. Both
   hosted Python jobs enforce the complete normal and optimized regression suites and safely
@@ -147,11 +150,12 @@ the [December 6 paired-build record](https://github.com/lvlunario/project-chimer
 the [December 7 runner-generation record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-07.md),
 the [December 8 executive-decision record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-08.md),
 the [December 9 decision-integrity record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-09.md),
-and the [December 12 launch-control record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-12.md)
+the [December 12 launch-control record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-12.md),
+and the [December 13 evidence-verification record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-13.md)
 record candidate-specific local, independent and hosted results. Do not infer a new
 candidate's status from an earlier successful run.
 
-**Acceptance state — December 12:** P0 scope (D-001–003) is approved by delegation.
+**Acceptance state — December 13:** P0 scope (D-001–003) is approved by delegation.
 P1 and P2 are conditionally accepted for continued development under the
 [delegated decision record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/reviews/2026-09-22-delegated-decisions.md). Leo's personal walkthroughs remain unperformed;
 final product validation remains open. P3/P4/P5 remain in progress; P7 release preparation
@@ -170,7 +174,7 @@ head adds NOMINATE-008/009 and REHEARSAL-006 and is not a new nominee. Exact can
 `9edce78` remain truthful historical nomination evidence. Current candidate `b6b6878` passed
 its hosted matrices, fresh detached rehearsal and portable archive inspection and is
 separately retained in v4. No M4, M5 or acceptance is granted. The October 17 M2 exact-candidate
-disposition is fifty-six days late. M3 missed its November 7 baseline and is thirty-five days late: the
+disposition is fifty-seven days late. M3 missed its November 7 baseline and is thirty-six days late: the
 engineering features and review inputs are verified, but
 no Leo walkthrough or P3/P4/P5 disposition is recorded. The November 2 packet is retained as a
 runbook, but its pinned candidate is historical; use the latest explicitly published full
