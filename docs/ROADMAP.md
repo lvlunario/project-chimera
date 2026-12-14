@@ -8,10 +8,10 @@ remain unperformed. Original dates below are unchanged; M0's scope decision was 
 September 22, three days after its September 19 target. Downstream forecasts
 remain October 3/17, November 7/28 and December 12 with no baseline movement.
 
-## Status update — December 13, 2026
+## Status update — December 14, 2026
 
-The October 17 M2 baseline was missed by fifty-seven days. M3 November 7 is **missed and red,
-thirty-six days late**. The engineering vertical, acceptance-preparation workspace, read-only
+The October 17 M2 baseline was missed by fifty-eight days. M3 November 7 is **missed and red,
+thirty-seven days late**. The engineering vertical, acceptance-preparation workspace, read-only
 dashboard and evidence controls are implemented and verified, but no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not a change to the original baseline. Recovery remains: freeze feature scope,
@@ -196,6 +196,12 @@ regular-file bytes match their recorded SHA-256 beneath one outside-checkout roo
 requires this verification once scenario activity begins. The control detects missing, escaped,
 symbolic, changed, oversized and mismatched content. It does not authenticate who produced or
 reviewed evidence, establish trusted time or scenario meaning, or change M4/M5 missed/pending.
+
+December 14 isolates runtime-surface packaging tests after a retained local concurrent-suite run
+observed a metadata-only wheel. Two private copied source roots now build simultaneously into
+separate outputs, both wheels must match the surface contract, and checkout packaging residue must
+not change. This hardens verification infrastructure only; package/runtime behavior, retained v4,
+M4/M5 and release authority are unchanged.
 
 Candidate-bound changes still require a new candidate rehearsal, hosted evidence, retained
 archive and superseding nomination. Automation cannot substitute for human acceptance.

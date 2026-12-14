@@ -272,6 +272,15 @@ Python package index and GitHub-hosted runner images can change. Logs and action
 inspected at release review; a green badge alone is not complete release evidence. No
 deployment or publication occurs in this workflow.
 
+Runtime-surface tests must not use the checkout as a setuptools build workspace. Each invocation
+copies only the declared packaging inputs to private temporary roots, overlaps two builds with
+separate output directories, verifies both wheels and proves that any pre-existing checkout
+`build/` or `project_chimera.egg-info/` content is unchanged. Symbolic inputs are refused;
+bytecode/cache artifacts are omitted; index, cache and dependency resolution are disabled. This
+prevents cooperating test
+processes from racing shared source-tree staging; it is not hermetic-build or external-tool
+isolation evidence.
+
 ## Local operator API boundary
 
 The first P5 API slice is verified directly as a WSGI application and through an isolated

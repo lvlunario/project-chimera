@@ -45,8 +45,8 @@ AI assistance cannot decide that missing evidence is a passing verification.
 - Avoid paid infrastructure and live hardware operations until separately authorized.
 
 ## Next tasks
-Current direction, December 13: the October 17 M2 exact-candidate disposition is fifty-seven
-days late. M3 missed its November 7 baseline and is thirty-six days late because no Leo walkthrough,
+Current direction, December 14: the October 17 M2 exact-candidate disposition is fifty-eight
+days late. M3 missed its November 7 baseline and is thirty-seven days late because no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not an engineering blocker and not implied acceptance. The
 [November 2 weekly review](reviews/2026-11-02.md) remains the 25–30 minute runbook, but its
@@ -263,6 +263,13 @@ mandatory in preflight after scenario activity. Descriptor-relative no-follow tr
 regular-file reads, digest checks and live identity rechecks close the prior reference-only gap.
 This establishes local path/content agreement only; M4/M5, producer/reviewer identity, trusted
 time, scenario semantics, tag, merge, release and deployment authority remain absent.
+
+The December 14 packaging-isolation correction, tracked in
+[issue #48](https://github.com/lvlunario/project-chimera/issues/48), moves runtime-surface wheel
+builds from shared checkout state into private source/output roots and permanently overlaps two
+contract-verified builds. It closes the demonstrated normal/optimized same-worktree test race
+without changing package contents, retained v4 or any gate. This is cooperating test isolation,
+not hermeticity, provenance, runtime concurrency or release authority.
 
 The [December 2 alert triage](reviews/2026-12-02-codeql-alert-triage.md) records four identical
 `py/overly-permissive-file` annotations in test-only `os.open` race wrappers. Commit `3241f62`

@@ -1,5 +1,27 @@
 # Architecture decision 0001: deterministic core first
 
+## Decision 0044: isolate packaging tests from shared checkout build state
+
+December 14, 2026. Verification-infrastructure reliability correction; no runtime, candidate,
+phase, release or acceptance claim.
+
+Build runtime-surface test wheels only from private temporary copies of the four approved
+packaging inputs: `LICENSE`, `README.md`, `pyproject.toml` and `chimera/`. Reject symbolic inputs,
+omit bytecode/cache artifacts and give every build its own source and wheel-output roots. The
+regression deliberately overlaps two offline, no-cache builds, verifies both wheels against the
+versioned surface contract and requires the checkout's pre-existing generated packaging residue
+to remain byte-for-byte unchanged.
+
+This corrects a demonstrated same-worktree race: two suite processes built directly from the
+checkout while setuptools shared `build/` and `project_chimera.egg-info/`; one observed a valid
+metadata-only wheel while the other repopulated package staging. A checkout lock was rejected
+because it would retain mutation and depend on every possible builder cooperating. Private roots
+remove the shared state instead.
+
+The control demonstrates cooperating Chimera test-build isolation. It is not a hermetic build,
+toolchain or producer authentication, provenance, arbitrary external-tool isolation, runtime
+concurrency capacity, cross-platform reproducibility, candidate nomination or release authority.
+
 ## Decision 0043: bind performed M5 scenarios to local evidence bytes
 
 December 13, 2026. M5 evidence-integrity hardening; no candidate, observation, phase, release or
