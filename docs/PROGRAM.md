@@ -45,8 +45,8 @@ AI assistance cannot decide that missing evidence is a passing verification.
 - Avoid paid infrastructure and live hardware operations until separately authorized.
 
 ## Next tasks
-Current direction, December 14: the October 17 M2 exact-candidate disposition is fifty-eight
-days late. M3 missed its November 7 baseline and is thirty-seven days late because no Leo walkthrough,
+Current direction, December 15: the October 17 M2 exact-candidate disposition is fifty-nine
+days late. M3 missed its November 7 baseline and is thirty-eight days late because no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not an engineering blocker and not implied acceptance. The
 [November 2 weekly review](reviews/2026-11-02.md) remains the 25–30 minute runbook, but its
@@ -59,6 +59,11 @@ dispositions or final response and is therefore missed/pending, not accepted. Is
 the acceptance runbook's single-checkout tool disappearance and circular M4 activation gate with
 a staged two-root preflight. Engineering preparation may continue, but no tag, merge, release or
 acceptance may be inferred from the corrected launch controls.
+
+Issue #49 adds a recruiter-facing case study over existing verified evidence. Its contract keeps
+dated metrics, local links, package metadata and authority boundaries aligned. This improves
+portfolio discoverability without changing retained v4, performing sponsor validation, or
+authorizing merge, tag, release or deployment.
 
 P7's first retained engineering nominee is now historical. Exact candidate
 [`04606a4`](https://github.com/lvlunario/project-chimera/commit/04606a4b87c270fdce37fd3673ec18c74af82a54)

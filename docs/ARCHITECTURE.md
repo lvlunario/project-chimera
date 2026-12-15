@@ -1,5 +1,22 @@
 # Architecture decision 0001: deterministic core first
 
+## Decision 0045: present verified evidence without converting it into acceptance
+
+December 15, 2026. Portfolio communication decision; no runtime, candidate, phase, release or
+acceptance claim.
+
+Maintain one recruiter-oriented case study as a concise projection of existing repository
+evidence. Quantitative claims must be dated and linked to durable sources; security, accessibility,
+build-repeatability and staffing claims retain their scope qualifiers. A permanent contract test
+locks primary navigation, local evidence links, package-metadata agreement, authority boundaries
+and the absence of unambiguous affirmative overclaims.
+
+The case study complements the executable demo instead of becoming another runbook or source of
+truth. It may explain architecture, investigations and role-based delivery, but it cannot nominate
+a candidate, rewrite retained evidence, close a phase or gate, record a human observation, imply a
+staffed organization or authorize merge, tag, release or deployment. Presentation improves
+portfolio accessibility; it does not expand the trusted-local-host product boundary.
+
 ## Decision 0044: isolate packaging tests from shared checkout build state
 
 December 14, 2026. Verification-infrastructure reliability correction; no runtime, candidate,

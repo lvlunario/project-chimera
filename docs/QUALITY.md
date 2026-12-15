@@ -20,6 +20,12 @@ commands/environment/commit and results recorded; documentation/examples updated
 integration effects assessed; no unreported critical defect. Distinguish implemented
 from verified, independently reviewed, and PM-accepted.
 
+Recruiter-facing evidence is a tested product surface. The portfolio case study must keep local
+links resolvable, bind quantitative claims to dated evidence and agree with package metadata.
+Its contract rejects unambiguous release, production, certification, physical-validation and
+staffing overclaims while requiring explicit synthetic-data, trusted-host and pending-authority
+boundaries. Passing that contract checks documentation integrity; it grants no acceptance.
+
 ## Prototype acceptance checklist
 - New developer can run the documented demo within 30 minutes on the supported
   environment; record observed time and environment, not merely estimate it.
