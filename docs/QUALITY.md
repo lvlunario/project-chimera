@@ -26,6 +26,13 @@ Its contract rejects unambiguous release, production, certification, physical-va
 staffing overclaims while requiring explicit synthetic-data, trusted-host and pending-authority
 boundaries. Passing that contract checks documentation integrity; it grants no acceptance.
 
+Repository participation and vulnerability intake are also tested surfaces. Contribution guidance
+must match the supported Python floor, zero-dependency metadata, verification commands, evidence
+preservation and sponsor-authority model. Security guidance must offer a safe conditional private
+path and minimal public fallback while retaining trusted-host, non-sensitive-input, unsigned-build
+and no-certification boundaries. Documentation cannot enable a service, guarantee a response,
+establish vulnerability absence, accept residual risk or create release authority.
+
 ## Prototype acceptance checklist
 - New developer can run the documented demo within 30 minutes on the supported
   environment; record observed time and environment, not merely estimate it.

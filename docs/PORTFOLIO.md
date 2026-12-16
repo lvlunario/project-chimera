@@ -79,6 +79,8 @@ Representative decisions show systems and program leadership, not just feature o
 Work is delivered as issue-scoped increments with conventional commits, dated decision records,
 independent specialist reviews, negative-path tests and hosted verification. The
 [December 15 program record](daily/2026-12-15.md) links this presentation increment to issue #49.
+The root [contribution guide](../CONTRIBUTING.md) and [security policy](../SECURITY.md) make
+participation, verification, evidence preservation and safe vulnerability intake explicit.
 
 ## Verified evidence
 

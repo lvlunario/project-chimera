@@ -1,5 +1,23 @@
 # Architecture decision 0001: deterministic core first
 
+## Decision 0046: govern participation and vulnerability intake without creating assurance
+
+December 16, 2026. Repository-governance increment; no runtime, candidate, phase, release or
+acceptance claim.
+
+Publish tested contribution and security policies at the repository root. The contribution policy
+binds setup, verification, traceability, retained-evidence preservation and sponsor-authority
+separation to the actual project. The security policy provides a conditional private-advisory path,
+a minimal safe public fallback, requested triage evidence, coordinated-disclosure expectations and
+the existing trusted-local-host limitations.
+
+Private reporting availability is checked by the reporter rather than asserted by documentation.
+Best-effort triage carries no response/remediation SLA, bounty, safe-harbor, confidentiality,
+production-support or certification promise. Permanent tests keep navigation, local references,
+metadata, commands, boundaries and non-claims aligned. These policies improve maintainability and
+responsible intake; they do not authenticate a report, accept risk, change retained v4, close a
+gate or authorize merge, tag, release or deployment.
+
 ## Decision 0045: present verified evidence without converting it into acceptance
 
 December 15, 2026. Portfolio communication decision; no runtime, candidate, phase, release or
