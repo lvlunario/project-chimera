@@ -241,7 +241,7 @@ October 17. This is a bounded local P3/P4 integration slice, not a dashboard or 
 
 | ID | Requirement | Evidence |
 |---|---|---|
-| OPERATOR-001 | Accept a strict bounded communications CSV, exact decimal threshold and optional strict synthetic fault plan | `tests/test_operator.py` passing/failing/malformed controls |
+| OPERATOR-001 | Accept regular-file, strict bounded communications CSV input, exact decimal threshold and optional regular-file strict synthetic fault plan | `tests/test_operator.py` passing/failing/malformed controls; `tests/test_operator_qa.py` non-regular source/plan refusal |
 | OPERATOR-002 | Bind source, threshold, optional plan and journal plan identities into a saved canonical request before execution | request/resume identity tests |
 | OPERATOR-003 | Execute through the owned durable journal, export only a completed exact-plan run, save/reopen immutable evidence and bindings, then generate reports without callback replay | integrated artifact and completed-resume tests |
 | OPERATOR-004 | Produce portable evidence/binding JSON plus canonical report JSON and deterministic self-contained HTML without overwriting conflicting artifacts | artifact/reopen/output-conflict tests |
@@ -303,7 +303,7 @@ P2/P3/P4 or record PM acceptance.
 
 | ID | Requirement | Current acceptance evidence |
 |---|---|---|
-| ADAPT-001 | Accept only exact UTF-8 CSV columns `timestamp_utc,link_margin_db`; require at least one row | valid/schema/encoding tests |
+| ADAPT-001 | Accept only a regular-file source with exact UTF-8 CSV columns `timestamp_utc,link_margin_db`; require at least one row | valid/schema/encoding and opened-descriptor non-regular-input tests |
 | ADAPT-002 | Require exact UTC, strictly increasing timestamps and finite, unpadded ASCII-decimal dB values | timestamp/margin negative tests |
 | ADAPT-003 | Bound input to 1 MiB and 10,000 samples before use | byte and row limit tests |
 | ADAPT-004 | Identify exact input bytes with lowercase SHA-256 and reject changes before each load | identity/change and LF/CRLF tests |

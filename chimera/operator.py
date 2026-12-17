@@ -17,7 +17,7 @@ from .journal import (JournalError, JournalPlan, JournalTask, export_journal_evi
                       resume_journaled, run_journaled)
 from .reports import ReportError, VerificationReport
 from .storage import EvidenceStore, StorageError
-from .telemetry import (MAX_INPUT_BYTES, TelemetryError, _decimal,
+from .telemetry import (MAX_INPUT_BYTES, TelemetryError, _decimal, _read_bounded,
                         evaluate_link_margin, link_margin_passes, parse_link_csv)
 
 
@@ -41,17 +41,6 @@ class LinkRunResult:
     report_json_path: Path
     report_html_path: Path
     report_sha256: str
-
-
-def _read_bounded(path: str | Path, limit: int, label: str) -> bytes:
-    try:
-        with Path(path).open("rb") as stream:
-            data = stream.read(limit + 1)
-    except (OSError, TypeError, ValueError) as exc:
-        raise OperatorInputError(f"{label} is unavailable") from exc
-    if len(data) > limit:
-        raise OperatorInputError(f"{label} exceeds {limit} bytes")
-    return data
 
 
 def _threshold(text: str) -> Decimal:
@@ -149,7 +138,10 @@ def _run_link_verification(
     resuming. Their identities are part of the durable plan; changed inputs fail
     before any pending callback is allowed to run.
     """
-    source = _read_bounded(source_path, MAX_INPUT_BYTES, "Telemetry input")
+    try:
+        source = _read_bounded(source_path, MAX_INPUT_BYTES, "Telemetry input")
+    except TelemetryError as exc:
+        raise OperatorInputError(str(exc)) from exc
     # Validate before creating output state.
     try:
         parse_link_csv(source)
@@ -158,7 +150,10 @@ def _run_link_verification(
     threshold = _threshold(threshold_db)
     plan = None
     if fault_plan_path is not None:
-        raw_plan = _read_bounded(fault_plan_path, MAX_PLAN_BYTES, "Fault plan")
+        try:
+            raw_plan = _read_bounded(fault_plan_path, MAX_PLAN_BYTES, "Fault plan")
+        except TelemetryError as exc:
+            raise OperatorInputError(str(exc)) from exc
         try:
             plan = FaultPlan.from_json(raw_plan.decode("utf-8"))
         except (UnicodeDecodeError, FaultError) as exc:

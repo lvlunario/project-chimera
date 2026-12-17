@@ -1,6 +1,9 @@
 import tempfile
 import unittest
 import json
+import os
+import subprocess
+import sys
 from decimal import Decimal
 from datetime import datetime, timezone
 from pathlib import Path
@@ -24,6 +27,51 @@ class TelemetryTests(unittest.TestCase):
         else:
             path.write_text(content, encoding="utf-8", newline="")
         return path
+
+    def test_nonregular_inputs_fail_promptly_and_symlink_regular_is_supported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaisesRegex(TelemetryError, "must be a regular file"):
+                identify_link_csv(root)
+            null_device = Path("/dev/null")
+            if null_device.exists():
+                with self.assertRaisesRegex(TelemetryError, "must be a regular file"):
+                    identify_link_csv(null_device)
+
+            target = self.write(
+                directory, HEADER + "2026-09-21T00:00:00Z,3.0\n"
+            )
+            link = root / "telemetry-link.csv"
+            try:
+                link.symlink_to(target)
+            except (NotImplementedError, OSError):
+                pass
+            else:
+                self.assertEqual(identify_link_csv(target), identify_link_csv(link))
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "FIFOs unavailable")
+    def test_fifo_inputs_fail_without_blocking(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fifo = Path(directory, "telemetry.fifo")
+            os.mkfifo(fifo)
+            for operation in ("identify_link_csv", "load_link_csv"):
+                script = (
+                    "from chimera import TelemetryError, " + operation + "\n"
+                    "try:\n"
+                    f"    {operation}({str(fifo)!r})\n"
+                    "except TelemetryError as exc:\n"
+                    "    raise SystemExit(0 if str(exc) == "
+                    "'Telemetry input must be a regular file' else 2)\n"
+                    "raise SystemExit(3)\n"
+                )
+                command = [sys.executable]
+                if sys.flags.optimize:
+                    command.append("-O")
+                completed = subprocess.run(
+                    [*command, "-c", script], capture_output=True, text=True,
+                    timeout=5,
+                )
+                self.assertEqual(0, completed.returncode, completed.stderr)
 
     def test_valid_identity_manifest_and_threshold_boundary(self):
         with tempfile.TemporaryDirectory() as directory:

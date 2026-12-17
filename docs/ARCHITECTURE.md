@@ -1,5 +1,23 @@
 # Architecture decision 0001: deterministic core first
 
+## Decision 0047: classify the opened input descriptor before bounded reads
+
+December 17, 2026. Program-head reliability correction; no candidate, phase, release or
+acceptance claim.
+
+Open telemetry and fault-plan paths nonblocking and close-on-exec where the platform supports
+those flags, classify the opened descriptor with `fstat`, and require a regular file before
+reading the existing byte bound. One private telemetry reader owns this policy; the operator
+translates its typed error without duplicating security-sensitive I/O. Symbolic links to regular
+files remain compatible because classification applies to the opened target. FIFO, device and
+directory inputs fail before output state is created.
+
+This closes the demonstrated local non-regular-input blocking path and binds classification to
+the object actually opened. It is not a general I/O deadline, immutable-input guarantee,
+producer authentication, hostile-kernel/filesystem defense or remote-input security. Retained v4
+predates the correction. The corrected program head is verified but not nominated; replacing v4
+requires a matching rehearsal, archive and separate nomination.
+
 ## Decision 0046: govern participation and vulnerability intake without creating assurance
 
 December 16, 2026. Repository-governance increment; no runtime, candidate, phase, release or

@@ -33,6 +33,12 @@ path and minimal public fallback while retaining trusted-host, non-sensitive-inp
 and no-certification boundaries. Documentation cannot enable a service, guarantee a response,
 establish vulnerability absence, accept residual risk or create release authority.
 
+Bounded input controls classify the opened descriptor before reading. Timeout-protected
+subprocess regressions cover unwritten FIFOs at the telemetry and operator source/fault-plan
+boundaries; direct controls reject directories and devices, preserve symlink-to-regular-file
+compatibility, and prove invalid operator input creates no output. This is local denial-of-service
+hardening, not a general deadline or hostile-filesystem guarantee.
+
 ## Prototype acceptance checklist
 - New developer can run the documented demo within 30 minutes on the supported
   environment; record observed time and environment, not merely estimate it.

@@ -745,6 +745,10 @@ JSON/HTML reports. For the deterministic failing control, add:
 Expected exit 1 and `COM-LINK-001: fail`; this is a valid engineering finding, not a crashed
 run. The source CSV is never modified. Malformed telemetry exits 2 before creating an output
 directory. A pre-existing output directory exits 3 rather than being reused or overwritten.
+Telemetry and fault-plan paths must resolve to regular files. Chimera classifies the opened
+descriptor before its bounded read, so directories, devices and unwritten FIFOs exit 2 promptly
+without creating output; a symbolic link to a regular file remains supported. This local control
+is not a general I/O timeout or protection from a hostile filesystem.
 
 To reopen a completed run, read `run_id` from `request.json` and supply the same source,
 threshold, optional plan and output directory:

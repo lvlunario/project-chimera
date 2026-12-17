@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -21,6 +22,39 @@ class OperatorIndependentQATests(unittest.TestCase):
             "verify-link", str(FIXTURES / "link_margin_passed.csv"),
             "--threshold-db", threshold, "--output", str(output),
         ]
+
+    def _module_cli(self, *args: object) -> subprocess.CompletedProcess[str]:
+        command = [sys.executable]
+        if sys.flags.optimize:
+            command.append("-O")
+        return subprocess.run(
+            [*command, "-m", "chimera.cli", *(str(arg) for arg in args)],
+            capture_output=True, text=True, timeout=5,
+        )
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "FIFOs unavailable")
+    def test_source_and_fault_plan_fifos_fail_without_output_or_blocking(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source_fifo = root / "source.fifo"
+            plan_fifo = root / "plan.fifo"
+            os.mkfifo(source_fifo)
+            os.mkfifo(plan_fifo)
+            cases = (
+                (source_fifo, None, "Telemetry input must be a regular file"),
+                (FIXTURES / "link_margin_passed.csv", plan_fifo,
+                 "Fault plan must be a regular file"),
+            )
+            for index, (source, plan, message) in enumerate(cases):
+                output = root / f"run-{index}"
+                args = ["verify-link", source, "--threshold-db", "3.0",
+                        "--output", output]
+                if plan is not None:
+                    args.extend(("--fault-plan", plan))
+                completed = self._module_cli(*args)
+                self.assertEqual(2, completed.returncode, completed.stderr)
+                self.assertIn(message, completed.stderr)
+                self.assertFalse(output.exists())
 
     def test_outcome_unknown_task_is_not_replayed_by_operator_resume(self):
         """A BaseException after the running marker must block every callback."""

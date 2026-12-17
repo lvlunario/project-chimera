@@ -8,8 +8,10 @@ from decimal import Decimal, InvalidOperation, localcontext
 from hashlib import sha256
 import io
 import json
+import os
 from pathlib import Path
 import re
+import stat
 
 
 MAX_INPUT_BYTES = 1_048_576
@@ -261,14 +263,32 @@ def _valid_digest(value: object) -> bool:
             and all(character in "0123456789abcdef" for character in value))
 
 
-def _read_bounded(path: str | Path) -> bytes:
+def _read_bounded(
+    path: str | Path, limit: int = MAX_INPUT_BYTES,
+    label: str = "Telemetry input",
+) -> bytes:
+    descriptor = None
+    flags = (os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
+             | getattr(os, "O_CLOEXEC", 0) | getattr(os, "O_BINARY", 0))
     try:
-        with Path(path).open("rb") as source:
-            data = source.read(MAX_INPUT_BYTES + 1)
+        descriptor = os.open(path, flags)
+        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+            raise TelemetryError(f"{label} must be a regular file")
+        with os.fdopen(descriptor, "rb") as source:
+            descriptor = None
+            data = source.read(limit + 1)
+    except TelemetryError:
+        raise
     except (OSError, TypeError, ValueError) as exc:
-        raise TelemetryError("Telemetry input is unavailable") from exc
-    if len(data) > MAX_INPUT_BYTES:
-        raise TelemetryError(f"Telemetry input exceeds {MAX_INPUT_BYTES} bytes")
+        raise TelemetryError(f"{label} is unavailable") from exc
+    finally:
+        if descriptor is not None:
+            try:
+                os.close(descriptor)
+            except OSError:
+                pass
+    if len(data) > limit:
+        raise TelemetryError(f"{label} exceeds {limit} bytes")
     return data
 
 

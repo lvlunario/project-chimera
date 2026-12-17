@@ -45,8 +45,8 @@ AI assistance cannot decide that missing evidence is a passing verification.
 - Avoid paid infrastructure and live hardware operations until separately authorized.
 
 ## Next tasks
-Current direction, December 16: the October 17 M2 exact-candidate disposition is sixty
-days late. M3 missed its November 7 baseline and is thirty-nine days late because no Leo walkthrough,
+Current direction, December 17: the October 17 M2 exact-candidate disposition is sixty-one
+days late. M3 missed its November 7 baseline and is forty days late because no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not an engineering blocker and not implied acceptance. The
 [November 2 weekly review](reviews/2026-11-02.md) remains the 25–30 minute runbook, but its
@@ -67,9 +67,11 @@ authorizing merge, tag, release or deployment.
 
 Issue #50 adds tested contribution and vulnerability-intake policies. They align onboarding,
 verification, traceability, evidence preservation, safe reporting and disclosure boundaries with
-the pre-alpha repository without changing runtime behavior, retained v4 or authority. Issue #51
-separately records a newly identified non-regular-input blocking defect; correcting that product
-boundary will require candidate-aware delivery and is the next autonomous engineering priority.
+the pre-alpha repository without changing runtime behavior, retained v4 or authority. Issue #51's
+program-head correction now classifies opened telemetry and fault-plan descriptors before reading,
+so FIFO, device and directory inputs fail promptly without operator output. It is verified pending
+PR integration, not part of retained v4 and not a new nominee; any successor still requires a
+matching rehearsal, archive, hosted evidence and separate nomination.
 
 P7's first retained engineering nominee is now historical. Exact candidate
 [`04606a4`](https://github.com/lvlunario/project-chimera/commit/04606a4b87c270fdce37fd3673ec18c74af82a54)
