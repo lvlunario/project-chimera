@@ -1,5 +1,8 @@
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -69,6 +72,50 @@ class WorkflowTests(unittest.TestCase):
             path.write_bytes(b"\xff")
             with self.assertRaisesRegex(WorkflowError, "UTF-8"):
                 load_workflow(path)
+
+    def test_load_rejects_nonregular_and_preserves_regular_symlinks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaisesRegex(WorkflowError, "must be a regular file"):
+                load_workflow(root)
+            null_device = Path("/dev/null")
+            if null_device.exists():
+                with self.assertRaisesRegex(WorkflowError, "must be a regular file"):
+                    load_workflow(null_device)
+            target = root / "workflow.json"
+            target.write_text(
+                '{"schema_version":1,"tasks":[]}', encoding="utf-8"
+            )
+            link = root / "workflow-link.json"
+            try:
+                link.symlink_to(target)
+            except (NotImplementedError, OSError):
+                pass
+            else:
+                self.assertEqual(load_workflow(target), load_workflow(link))
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "FIFOs unavailable")
+    def test_load_fifo_fails_without_blocking(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fifo = Path(directory, "workflow.fifo")
+            os.mkfifo(fifo)
+            script = (
+                "from chimera.workflow import WorkflowError, load_workflow\n"
+                "try:\n"
+                f"    load_workflow({str(fifo)!r})\n"
+                "except WorkflowError as exc:\n"
+                "    raise SystemExit(0 if str(exc) == "
+                "'Workflow must be a regular file' else 2)\n"
+                "raise SystemExit(3)\n"
+            )
+            command = [sys.executable]
+            if sys.flags.optimize:
+                command.append("-O")
+            completed = subprocess.run(
+                [*command, "-c", script], capture_output=True, text=True,
+                timeout=5,
+            )
+            self.assertEqual(0, completed.returncode, completed.stderr)
 
 
 if __name__ == "__main__":

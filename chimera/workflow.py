@@ -1,8 +1,10 @@
 """Strict declarative workflow input for the bounded local operator CLI."""
 import json
 import math
+import os
 from pathlib import Path
 import re
+import stat
 
 from .engine import Task
 
@@ -140,12 +142,26 @@ def parse_workflow(text: str) -> tuple[Task, ...]:
 
 def load_workflow(path: str | Path) -> tuple[Task, ...]:
     """Read a size-bounded UTF-8 workflow file and parse it strictly."""
-    path = Path(path)
+    descriptor = None
+    flags = (os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
+             | getattr(os, "O_CLOEXEC", 0) | getattr(os, "O_BINARY", 0))
     try:
-        with path.open("rb") as stream:
+        descriptor = os.open(path, flags)
+        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+            raise WorkflowError("Workflow must be a regular file")
+        with os.fdopen(descriptor, "rb") as stream:
+            descriptor = None
             data = stream.read(MAX_WORKFLOW_BYTES + 1)
+    except WorkflowError:
+        raise
     except OSError as exc:
         raise WorkflowError(f"Cannot read workflow: {exc}") from exc
+    finally:
+        if descriptor is not None:
+            try:
+                os.close(descriptor)
+            except OSError:
+                pass
     if len(data) > MAX_WORKFLOW_BYTES:
         raise WorkflowError(f"Workflow exceeds {MAX_WORKFLOW_BYTES} bytes")
     try:

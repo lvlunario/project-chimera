@@ -27,7 +27,7 @@ _OMITTED_MODE = object()
 
 class ReleaseReviewArchiveTests(unittest.TestCase):
     candidate = "a" * 40
-    generated = "2026-11-22T10:30:00Z"
+    generated = "2026-12-18T10:42:00Z"
 
     def _validators(self, *, blocked=False):
         tracked = release_readiness._tracked_repository_paths()

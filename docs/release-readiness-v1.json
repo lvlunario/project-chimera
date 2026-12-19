@@ -1,7 +1,7 @@
 {
   "defect_snapshot": {
     "github_repository": "lvlunario/project-chimera",
-    "observed_at_utc": "2026-11-22T10:22:42Z",
+    "observed_at_utc": "2026-12-18T10:36:15Z",
     "open_defects": [
       {
         "engineering_disposition": "fixed_verified_pending_pr_integration",
@@ -51,6 +51,33 @@
         "release_blocker": false,
         "severity": "major",
         "title": "Defect: release rehearsal rejects coherent string blocker identifiers"
+      },
+      {
+        "engineering_disposition": "fixed_verified_pending_pr_integration",
+        "evidence_paths": [
+          "chimera/operator.py",
+          "chimera/telemetry.py",
+          "tests/test_operator_qa.py",
+          "tests/test_telemetry.py"
+        ],
+        "github_state": "open",
+        "issue_number": 51,
+        "release_blocker": false,
+        "severity": "major",
+        "title": "Defect: non-regular operator input can block before byte limit"
+      },
+      {
+        "engineering_disposition": "fixed_verified_pending_pr_integration",
+        "evidence_paths": [
+          "chimera/workflow.py",
+          "tests/test_cli.py",
+          "tests/test_workflow.py"
+        ],
+        "github_state": "open",
+        "issue_number": 52,
+        "release_blocker": false,
+        "severity": "major",
+        "title": "Defect: non-regular workflow input can block before byte limit"
       }
     ],
     "source": "connected GitHub open-issue listing filtered by title prefix"

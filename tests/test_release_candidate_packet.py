@@ -16,8 +16,8 @@ from examples import operator_acceptance_prep, release_candidate_packet
 
 class ReleaseCandidatePacketTests(unittest.TestCase):
     candidate = "a" * 40
-    generated = "2026-11-22T10:28:42Z"
-    source_generated = "2026-11-22T10:27:42Z"
+    generated = "2026-12-18T10:41:00Z"
+    source_generated = "2026-12-18T10:40:00Z"
 
     def _acceptance_workspace(self, root: Path) -> Path:
         root.mkdir(parents=True, exist_ok=True)
@@ -201,7 +201,7 @@ class ReleaseCandidatePacketTests(unittest.TestCase):
                     item["issue_number"] for item in snapshot["open_defects"]
                     if item["release_blocker"]
                 ],
-                "snapshot_age_at_assessment_seconds": 300,
+                "snapshot_age_at_assessment_seconds": 225,
                 "snapshot_at_utc": snapshot["observed_at_utc"],
             },
             "evidence_files": [
@@ -422,10 +422,10 @@ class ReleaseCandidatePacketTests(unittest.TestCase):
 
             cases = []
             for label, value in (
-                ("wrong", 301),
+                ("wrong", 226),
                 ("negative", -1),
                 ("boolean", True),
-                ("float", 300.0),
+                ("float", 225.0),
             ):
                 changed = deepcopy(record)
                 changed["defects"]["snapshot_age_at_assessment_seconds"] = value
@@ -437,7 +437,7 @@ class ReleaseCandidatePacketTests(unittest.TestCase):
             extra["defects"]["unexpected"] = 0
             cases.append(("extra", extra, "defect inventory changed"))
             changed_time = deepcopy(record)
-            changed_time["generated_at_utc"] = "2026-11-22T10:27:43Z"
+            changed_time["generated_at_utc"] = "2026-12-18T10:40:01Z"
             cases.append(("changed-time", changed_time, "snapshot age is inconsistent"))
 
             for label, changed, message in cases:
@@ -877,7 +877,7 @@ class ReleaseCandidatePacketTests(unittest.TestCase):
             future_members = dict(members)
             performance_path = release_candidate_packet.ASSESSMENT_NAMES["performance"]
             performance = json.loads(future_members[performance_path].decode("utf-8"))
-            performance["generated_at_utc"] = "2026-11-22T10:28:43Z"
+            performance["generated_at_utc"] = "2026-12-18T10:41:01Z"
             future_members[performance_path] = release_candidate_packet._compact(
                 performance
             )

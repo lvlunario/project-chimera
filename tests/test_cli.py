@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -55,6 +56,24 @@ class CliTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 2)
         self.assertIn("usage: chimera", result.stderr)
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "FIFOs unavailable")
+    def test_module_cli_rejects_fifo_without_output_or_blocking(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fifo = Path(directory, "workflow.fifo")
+            evidence = Path(directory, "run.json")
+            os.mkfifo(fifo)
+            command = [sys.executable]
+            if sys.flags.optimize:
+                command.append("-O")
+            completed = subprocess.run(
+                [*command, "-m", "chimera.cli", "run", str(fifo),
+                 "--evidence", str(evidence)],
+                capture_output=True, text=True, timeout=5,
+            )
+            self.assertEqual(2, completed.returncode, completed.stderr)
+            self.assertIn("Workflow must be a regular file", completed.stderr)
+            self.assertFalse(evidence.exists())
 
 
 if __name__ == "__main__":

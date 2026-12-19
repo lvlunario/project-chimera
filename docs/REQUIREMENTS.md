@@ -448,7 +448,7 @@ Tracked in [issue #7](https://github.com/lvlunario/project-chimera/issues/7).
 
 | ID | Requirement | Acceptance test |
 |---|---|---|
-| CLI-001 | Load only strict, versioned UTF-8 JSON with bounded bytes, tasks, dependencies, IDs and values | `test_workflow.py` invalid-document/task/size tests |
+| CLI-001 | Load only regular-file, strict, versioned UTF-8 JSON with bounded bytes, tasks, dependencies, IDs and values | `test_workflow.py` invalid-document/task/size and opened-descriptor non-regular-input tests; `test_cli.py` no-output FIFO refusal |
 | CLI-002 | Execute only allowlisted synthetic `emit` and `fail` operations; never import or evaluate workflow-supplied code | parser operation/field tests and independent QA negative tests |
 | CLI-003 | Validate graph errors before execution and avoid producing completed evidence for invalid input | `test_invalid_graph_returns_two_without_evidence` |
 | CLI-004 | Write reloadable completed-run evidence without overwriting an existing path | CLI success/failure/overwrite tests and clean-install check |

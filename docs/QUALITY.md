@@ -34,10 +34,11 @@ and no-certification boundaries. Documentation cannot enable a service, guarante
 establish vulnerability absence, accept residual risk or create release authority.
 
 Bounded input controls classify the opened descriptor before reading. Timeout-protected
-subprocess regressions cover unwritten FIFOs at the telemetry and operator source/fault-plan
-boundaries; direct controls reject directories and devices, preserve symlink-to-regular-file
-compatibility, and prove invalid operator input creates no output. This is local denial-of-service
-hardening, not a general deadline or hostile-filesystem guarantee.
+subprocess regressions cover unwritten FIFOs at the declarative workflow CLI and telemetry/operator
+source/fault-plan boundaries; direct controls reject directories and devices, preserve
+symlink-to-regular-file compatibility, and prove invalid CLI/operator input creates no evidence or
+output. This is local denial-of-service hardening, not a general deadline or hostile-filesystem
+guarantee.
 
 ## Prototype acceptance checklist
 - New developer can run the documented demo within 30 minutes on the supported
@@ -126,6 +127,12 @@ record also does not establish guide usability, live issue state, release readin
 closure or acceptance. Recheck the GitHub defect snapshot and inspect actual hosted test
 logs at M4. Unresolved release blockers make the control nonzero while preserving the record;
 manual-device, screen-reader, operator, D-004–006 and M4/M5 evidence stay explicitly pending.
+
+The December 18 program-head refresh records six open fixed/verified defects and zero declared
+release blockers, including the telemetry/operator and declarative-workflow non-regular-input
+corrections. Historical candidate snapshots remain unchanged. The connected listing and evidence
+paths establish a dated inventory only; they do not authenticate time, prove test execution or
+continuously mirror future issue changes.
 
 ## M4 evidence-packet boundary
 

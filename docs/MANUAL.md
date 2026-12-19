@@ -439,8 +439,11 @@ has an `id`, `operation`, optional `dependencies`, and one operation-specific fi
 
 `emit` returns its finite JSON `value`. `fail` records its nonempty `message` as an
 expected task failure. No field can import code, invoke a shell, contact a URL or name
-an arbitrary callable. Input must be UTF-8 and at most one MiB, with at most 1,000
-tasks and 1,000 dependencies per task. IDs use letters, digits, dot, underscore or
+an arbitrary callable. Input must resolve to a regular file, be UTF-8 and be at most one MiB,
+with at most 1,000 tasks and 1,000 dependencies per task. Chimera classifies the opened
+descriptor before its bounded read: tested directories, devices and unwritten FIFOs return exit 2
+without run evidence, while a symbolic link to a regular file remains supported. IDs use letters,
+digits, dot, underscore or
 hyphen, start alphanumerically, and are at most 128 characters. Duplicate keys/IDs/
 dependencies, unknown fields/operations, malformed graphs and non-finite numbers fail
 before a completed record is written.
@@ -455,8 +458,10 @@ Exit codes:
 These codes distinguish “the verification ran and found trouble” from “the procedure
 could not be established.” Current operations are synthetic and side-effect-free.
 Future measured-data and fault-injection adapters require their own schemas and safety
-review. The one-MiB limit reduces accidental resource use but is not hostile-input
-sandboxing. The evidence write is exclusive, not crash-safe or a P2 durable journal.
+review. The one-MiB and opened-descriptor controls reduce accidental resource use and the tested
+local non-regular-input blocking path; they are not a general I/O deadline, hostile-filesystem
+defense or hostile-input sandbox. The evidence write is exclusive, not crash-safe or a P2 durable
+journal.
 
 ### Teaching note for Leo
 
@@ -1083,22 +1088,19 @@ python -m examples.release_readiness \
 Expected for the current inventory: five `PASS READINESS-*` lines and
 `status: review_inputs_complete`. The record includes the manifest digest, every referenced
 file's byte count/SHA-256, the declared/covered requirement counts, guide and heading counts,
-four open defects with their fixed/verified engineering dispositions, zero current release
+six open defects with their fixed/verified engineering dispositions, zero current release
 blockers, the exact age in seconds of the dated defect snapshot at assessment generation,
 and the still-pending human evidence. An unresolved defect is retained in the
 record, changes READINESS-002 to `blocked`, and exits 1. Invalid input or unsafe output exits
 2. The command never replaces an output and checks the clean commit before assessment and
 again before publication.
 
-The current program-head list retains the dated November 22 offline manifest snapshot. A fresh
-connected listing at `2026-11-24T10:31:42Z`, filtered by the machine-checked `Defect:` title
-prefix, again returned
-#4, #14, #25 and the corrected release-rehearsal defect #28; connected inspection of those
-issues and their retained verification comments found all four still open, fixed/verified
-pending draft-PR integration, and not declared release blockers. Exact candidate `b6b6878`
+The current program-head manifest records the December 18 connected listing: #4, #14, #25, #28,
+#51 and #52. All six are open, fixed/verified pending draft-PR integration and not declared
+release blockers. This refresh supersedes only the current offline inventory. Exact candidate `b6b6878`
 embeds the preceding 136/136 inventory and November 18 four-defect snapshot in its separately
 retained v4 nomination and archive. The later program head adds NOMINATE-008/009 and
-REHEARSAL-006, validates 139/139 and carries the November 22 manifest snapshot; it is not a new
+REHEARSAL-006, validates 139/139 and carries the December 18 manifest snapshot; it is not a new
 candidate. Historical v3
 remains immutable with its earlier three-defect November 9 snapshot.
 Assessment schema v2 makes snapshot age machine-visible and the M4 packet rechecks the

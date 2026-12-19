@@ -45,8 +45,8 @@ AI assistance cannot decide that missing evidence is a passing verification.
 - Avoid paid infrastructure and live hardware operations until separately authorized.
 
 ## Next tasks
-Current direction, December 17: the October 17 M2 exact-candidate disposition is sixty-one
-days late. M3 missed its November 7 baseline and is forty days late because no Leo walkthrough,
+Current direction, December 18: the October 17 M2 exact-candidate disposition is sixty-two
+days late. M3 missed its November 7 baseline and is forty-one days late because no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not an engineering blocker and not implied acceptance. The
 [November 2 weekly review](reviews/2026-11-02.md) remains the 25–30 minute runbook, but its
@@ -72,6 +72,13 @@ program-head correction now classifies opened telemetry and fault-plan descripto
 so FIFO, device and directory inputs fail promptly without operator output. It is verified pending
 PR integration, not part of retained v4 and not a new nominee; any successor still requires a
 matching rehearsal, archive, hosted evidence and separate nomination.
+
+Issue #52 applies the same opened-descriptor regular-file contract to declarative workflow input.
+FIFO, directory and device inputs now fail before parsing or evidence output, while regular-file
+symlinks and existing JSON behavior remain compatible. The current readiness manifest was
+refreshed from the connected listing to six open fixed/verified defects (#4, #14, #25, #28, #51
+and #52), none declared a release blocker. This prepares an honest successor input; it does not
+nominate the program head or alter retained v4.
 
 P7's first retained engineering nominee is now historical. Exact candidate
 [`04606a4`](https://github.com/lvlunario/project-chimera/commit/04606a4b87c270fdce37fd3673ec18c74af82a54)
@@ -159,13 +166,10 @@ release blocker. The separately retained [v4 nomination](m4-candidate-nomination
 evidence without changing it or granting P3/P4/P5, M4/M5 or human acceptance.
 
 The current program-head readiness inventory covers 139 declared requirements across 23 groups,
-six guides with 53 required headings, four open fixed/verified defect issues and zero declared
-release blockers in its dated November 22 snapshot. The connected gate-day open-issue listing at
-`2026-11-28T10:06:42Z` returned #4, #14, #25 and #28; connected issue/comment inspection
-confirmed their retained fixed/verified-pending-integration dispositions and no newly declared
-release blocker. Nominee `b6b6878` and its immutable v4 archive truthfully embed the preceding
+six guides with 53 required headings, six open fixed/verified defect issues and zero declared
+release blockers in its dated December 18 snapshot. Nominee `b6b6878` and its immutable v4 archive truthfully embed the preceding
 136/136 readiness inventory and November 18 four-defect snapshot; the later program head adds
-NOMINATE-008/009, REHEARSAL-006 and this refresh and is not itself a new nominee. Its read-only lineage command
+NOMINATE-008/009, REHEARSAL-006 and the current refresh and is not itself a new nominee. Its read-only lineage command
 validates both retained archive pairs before identifying v4 as current. Historical v3 remains unchanged
 with its 134/134 inventory and three-defect November 9 snapshot. The v4 snapshot was 84,625
 seconds old at nomination; age is arithmetic evidence, not trusted time or a freshness decision.

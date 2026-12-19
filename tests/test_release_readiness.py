@@ -53,7 +53,7 @@ class ReleaseReadinessTests(unittest.TestCase):
         summary = self._validate()
         self.assertEqual(139, summary["requirement_count"])
         self.assertEqual(23, summary["requirement_group_count"])
-        self.assertEqual(4, summary["defect_count"])
+        self.assertEqual(6, summary["defect_count"])
         self.assertEqual([], summary["open_release_blockers"])
         self.assertEqual(6, summary["guide_count"])
         self.assertEqual(53, summary["guide_heading_count"])
@@ -96,6 +96,27 @@ class ReleaseReadinessTests(unittest.TestCase):
             defects[28]["evidence_paths"],
         )
         self.assertEqual(
+            "fixed_verified_pending_pr_integration",
+            defects[51]["engineering_disposition"],
+        )
+        self.assertFalse(defects[51]["release_blocker"])
+        self.assertEqual(
+            [
+                "chimera/operator.py", "chimera/telemetry.py",
+                "tests/test_operator_qa.py", "tests/test_telemetry.py",
+            ],
+            defects[51]["evidence_paths"],
+        )
+        self.assertEqual(
+            "fixed_verified_pending_pr_integration",
+            defects[52]["engineering_disposition"],
+        )
+        self.assertFalse(defects[52]["release_blocker"])
+        self.assertEqual(
+            ["chimera/workflow.py", "tests/test_cli.py", "tests/test_workflow.py"],
+            defects[52]["evidence_paths"],
+        )
+        self.assertEqual(
             list(release_readiness._PENDING_HUMAN_EVIDENCE),
             summary["pending_human_evidence"],
         )
@@ -115,7 +136,7 @@ class ReleaseReadinessTests(unittest.TestCase):
                 record = release_readiness.assess_release_readiness(
                     output,
                     candidate_commit=self.candidate,
-                    generated_at_utc="2026-11-22T10:27:42Z",
+                    generated_at_utc="2026-12-18T10:40:00Z",
                 )
             self.assertEqual(2, validate_candidate.call_count)
             self.assertEqual("review_inputs_complete", record["status"])
@@ -125,10 +146,10 @@ class ReleaseReadinessTests(unittest.TestCase):
             self.assertEqual("not_granted", record["human_acceptance"])
             self.assertEqual(139, record["requirements"]["declared_count"])
             self.assertEqual(139, record["requirements"]["covered_count"])
-            self.assertEqual(4, record["defects"]["open_count"])
+            self.assertEqual(6, record["defects"]["open_count"])
             self.assertEqual([], record["defects"]["open_release_blockers"])
             self.assertEqual(
-                300,
+                225,
                 record["defects"]["snapshot_age_at_assessment_seconds"],
             )
             self.assertEqual(2, record["schema_version"])
@@ -251,7 +272,7 @@ class ReleaseReadinessTests(unittest.TestCase):
                 release_readiness.ReleaseReadinessError, "cannot be later"):
             release_readiness._build_assessment(
                 candidate_commit=self.candidate,
-                generated_at_utc="2026-11-22T10:27:42Z",
+                generated_at_utc="2026-12-18T10:40:00Z",
                 manifest_content=self.manifest_content,
                 summary=summary,
             )
@@ -278,7 +299,7 @@ class ReleaseReadinessTests(unittest.TestCase):
         summary = self._validate(document)
         record = release_readiness._build_assessment(
             candidate_commit=self.candidate,
-            generated_at_utc="2026-11-22T10:27:42Z",
+            generated_at_utc="2026-12-18T10:40:00Z",
             manifest_content=self.manifest_content,
             summary=summary,
         )
@@ -338,7 +359,7 @@ class ReleaseReadinessTests(unittest.TestCase):
     def test_cli_uses_pass_label_without_claiming_acceptance(self):
         record = release_readiness._build_assessment(
             candidate_commit=self.candidate,
-            generated_at_utc="2026-11-22T10:27:42Z",
+            generated_at_utc="2026-12-18T10:40:00Z",
             manifest_content=self.manifest_content,
             summary=self._validate(),
         )

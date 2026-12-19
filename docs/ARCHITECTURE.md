@@ -1,5 +1,24 @@
 # Architecture decision 0001: deterministic core first
 
+## Decision 0048: close the workflow input gap before successor preparation
+
+December 18, 2026. Program-head reliability and release-inventory correction; no candidate,
+phase, release or acceptance claim.
+
+Apply the descriptor-first regular-file contract to declarative workflow input before bounded
+reading, preserving the existing strict JSON grammar, byte limit, CLI exit policy and symbolic
+links to regular files. Timeout-protected direct and module-CLI controls require unwritten FIFOs
+to fail without evidence output; directory and device inputs are rejected from the opened
+descriptor. Refresh the dated program-head readiness inventory in the same increment so issues
+#51 and #52 cannot be omitted from successor preparation.
+
+The refreshed inventory contains six open fixed/verified defects and zero declared release
+blockers. It is a connected observation, not authenticated time, continuous GitHub state, proof
+that cited tests passed, risk acceptance or release authority. Nonblocking behavior remains
+platform/filesystem dependent and is not a general I/O deadline or hostile-host defense. Retained
+v4's historical four-defect snapshot remains immutable; this head must still receive matching
+hosted evidence, a clean rehearsal, retained archive and separate nomination before succession.
+
 ## Decision 0047: classify the opened input descriptor before bounded reads
 
 December 17, 2026. Program-head reliability correction; no candidate, phase, release or

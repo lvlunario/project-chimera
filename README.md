@@ -32,11 +32,12 @@ entry point; the implementation has not been merged into `main`.
 | Ongoing changes, test evidence and next steps | [Daily engineering logs](https://github.com/lvlunario/project-chimera/tree/magnum-opus/development/docs/daily) |
 | Requirements and quality approach | [Requirements](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/REQUIREMENTS.md) · [Quality plan](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/QUALITY.md) |
 
-## Progress snapshot — December 17, 2026
+## Progress snapshot — December 18, 2026
 
 The development branch includes:
 
-- A local dependency-aware workflow engine and strict JSON workflow CLI.
+- A local dependency-aware workflow engine and strict JSON workflow CLI with descriptor-first
+  regular-file enforcement before bounded input reads.
 - Versioned JSON evidence that can be reopened without executing checks again.
 - Separate requirement verdicts and execution outcomes, plus versioned requirement bindings.
 - Atomic SQLite storage for completed runs and their selected bindings.
@@ -165,11 +166,12 @@ the [December 13 evidence-verification record](https://github.com/lvlunario/proj
 the [December 14 packaging-isolation record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-14.md),
 the [December 15 portfolio record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-15.md),
 the [December 16 repository-governance record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-16.md),
-and the [December 17 bounded-input record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-17.md)
+the [December 17 bounded-input record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-17.md),
+and the [December 18 workflow/readiness record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/daily/2026-12-18.md)
 record scoped local, independent and hosted results. Do not infer a new
 candidate's status from an earlier successful run.
 
-**Acceptance state — December 17:** P0 scope (D-001–003) is approved by delegation.
+**Acceptance state — December 18:** P0 scope (D-001–003) is approved by delegation.
 P1 and P2 are conditionally accepted for continued development under the
 [delegated decision record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/reviews/2026-09-22-delegated-decisions.md). Leo's personal walkthroughs remain unperformed;
 final product validation remains open. P3/P4/P5 remain in progress; P7 release preparation
@@ -181,14 +183,15 @@ current engineering nominee, without its removed source directory.
 The later development head uses reviewed Node-24-native action pins and enforces normal and
 optimized full regressions, paired same-toolchain wheel byte checks and isolated installation in
 hosted Python 3.11/3.12 matrices; it does not replace the v4 nominee.
-The current program-head readiness inventory covers 139 requirements across 23 groups.
+The current program-head readiness inventory covers 139 requirements across 23 groups, six
+guides and six open fixed/verified defects with zero declared release blockers.
 Nominee `b6b6878` and its retained v4 archive truthfully embed the preceding 136/136 inventory,
 the dated four-defect November 18 snapshot and zero declared release blockers; the program
 head adds NOMINATE-008/009 and REHEARSAL-006 and is not a new nominee. Exact candidates `04606a4`, `594b03c` and
 `9edce78` remain truthful historical nomination evidence. Current candidate `b6b6878` passed
 its hosted matrices, fresh detached rehearsal and portable archive inspection and is
 separately retained in v4. No M4, M5 or acceptance is granted. The October 17 M2 exact-candidate
-disposition is sixty-one days late. M3 missed its November 7 baseline and is forty days late: the
+disposition is sixty-two days late. M3 missed its November 7 baseline and is forty-one days late: the
 engineering features and review inputs are verified, but
 no Leo walkthrough or P3/P4/P5 disposition is recorded. The November 2 packet is retained as a
 runbook, but its pinned candidate is historical; use the latest explicitly published full

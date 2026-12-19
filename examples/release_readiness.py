@@ -39,6 +39,8 @@ _EXPECTED_OPEN_DEFECTS = {
         "screen-reader setup"
     ),
     28: "Defect: release rehearsal rejects coherent string blocker identifiers",
+    51: "Defect: non-regular operator input can block before byte limit",
+    52: "Defect: non-regular workflow input can block before byte limit",
 }
 _EXPECTED_GUIDE_PATHS = (
     "README.md",
