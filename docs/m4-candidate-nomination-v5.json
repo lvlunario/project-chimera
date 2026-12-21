@@ -1,0 +1,101 @@
+{
+  "candidate_change_policy": "retain this exact commit until an explicit later nomination record supersedes it",
+  "candidate_commit_sha": "be1012e313aaa7a5429e910741410ff715163c49",
+  "defect_snapshot": {
+    "open_count": 6,
+    "open_release_blockers": [],
+    "snapshot_age_at_nomination_seconds": 260528,
+    "snapshot_at_utc": "2026-12-18T10:36:15Z"
+  },
+  "engineering_state": "nominated_for_m4_review",
+  "generated_at_utc": "2026-12-21T10:58:23Z",
+  "hosted_ci": {
+    "branch": "magnum-opus/development",
+    "candidate_commit_sha": "be1012e313aaa7a5429e910741410ff715163c49",
+    "evidence_sha256": "0b02cc673357950b48da51de88170d9d0c7b47c462bdcbf3b0f0424a7321911b",
+    "inspected_at_utc": "2026-12-21T10:56:38Z",
+    "record_type": "chimera.github-actions-candidate-evidence",
+    "repository": "lvlunario/project-chimera",
+    "runs": [
+      {
+        "conclusion": "success",
+        "event": "push",
+        "jobs": [
+          {
+            "conclusion": "success",
+            "name": "Chromium dashboard journey"
+          },
+          {
+            "conclusion": "success",
+            "name": "Python 3.11"
+          },
+          {
+            "conclusion": "success",
+            "name": "Python 3.12"
+          }
+        ],
+        "run_id": 50478890157,
+        "run_url": "https://github.com/lvlunario/project-chimera/actions/runs/50478890157",
+        "source_candidate_commit_sha": "be1012e313aaa7a5429e910741410ff715163c49",
+        "tested_commit_sha": "be1012e313aaa7a5429e910741410ff715163c49",
+        "workflow_name": "test"
+      },
+      {
+        "conclusion": "success",
+        "event": "pull_request",
+        "jobs": [
+          {
+            "conclusion": "success",
+            "name": "Chromium dashboard journey"
+          },
+          {
+            "conclusion": "success",
+            "name": "Python 3.11"
+          },
+          {
+            "conclusion": "success",
+            "name": "Python 3.12"
+          }
+        ],
+        "run_id": 50478894273,
+        "run_url": "https://github.com/lvlunario/project-chimera/actions/runs/50478894273",
+        "source_candidate_commit_sha": "be1012e313aaa7a5429e910741410ff715163c49",
+        "tested_commit_sha": "0904b7d43d1ec07f77e7af99c2022490b44e759a",
+        "workflow_name": "test"
+      }
+    ],
+    "schema_version": 1,
+    "verification_boundary": "caller-supplied connected GitHub inspection snapshot; validated and content-bound offline, not queried or authenticated by this command"
+  },
+  "human_acceptance": "not_granted",
+  "m4_decision": "pending",
+  "m5_decision": "pending",
+  "nomination_id": "p7-m4-engineering-nomination-v1",
+  "phase_dispositions": {
+    "p3": "pending",
+    "p4": "pending",
+    "p5": "pending"
+  },
+  "record_type": "chimera.m4-candidate-nomination",
+  "rehearsal": {
+    "component_statuses": {
+      "operator_acceptance": "passed",
+      "performance": "passed",
+      "release_readiness": "review_inputs_complete",
+      "threat_model": "model_complete"
+    },
+    "generated_at_utc": "2026-12-21T10:56:32Z",
+    "packet": {
+      "byte_count": 540105,
+      "sha256": "9f58aba1a83a37048fa44439d2be47ef1d4858df656c161896aae98d37d37d49"
+    },
+    "packet_status": "packet_complete_for_m4_review",
+    "receipt": {
+      "byte_count": 6499,
+      "sha256": "aab4dd7485a932d52df895802b7a526aafcad6a917e631f7521004b55de72592"
+    },
+    "release_blockers": []
+  },
+  "schema_version": 1,
+  "scope": "exact-SHA engineering nomination for M4 review only; not live GitHub verification, a human walkthrough, phase disposition, M4/M5 decision, release, merge, tag or deployment"
+}
