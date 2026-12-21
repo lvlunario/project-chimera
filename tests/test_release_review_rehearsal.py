@@ -27,8 +27,10 @@ class ReleaseReviewRehearsalTests(unittest.TestCase):
     def _validators(self):
         tracked = release_readiness._tracked_repository_paths()
         tracked.update({
+            "docs/evidence/chimera-m4-review-be1012e.zip",
             "docs/evidence/chimera-m4-review-b6b6878.zip",
             "docs/evidence/chimera-m4-review-9edce78.zip",
+            "docs/m4-candidate-nomination-v5.json",
             "docs/m4-candidate-nomination-v4.json",
             "docs/m4-candidate-nomination-v3.json",
             "examples/release_candidate_nomination.py",

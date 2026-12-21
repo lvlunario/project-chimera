@@ -1185,10 +1185,10 @@ Move the finished archive to an authorized managed persistent location if it mus
 local workspace. GitHub Actions deliberately provides no upload, retention, authentication or
 provenance service. For the current synthetic candidate, the program has explicitly retained
 one vetted archive at
-[`docs/evidence/chimera-m4-review-b6b6878.zip`](evidence/chimera-m4-review-b6b6878.zip).
+[`docs/evidence/chimera-m4-review-be1012e.zip`](evidence/chimera-m4-review-be1012e.zip).
 Its exact size and SHA-256 are pinned by regression, and the portable inspector cross-checks
-its candidate, receipt, packet and still-pending authority against the separately retained v4
-nomination. The v3 archive remains immutable historical evidence. These bounded repository
+its candidate, receipt, packet and still-pending authority against the separately retained v5
+nomination. The v3/v4 archives remain immutable historical evidence. These bounded repository
 artifacts are not a general evidence store and cannot recover
 the already-lost v2 rehearsal directory. A changed candidate still needs fresh rehearsal,
 hosted evidence, retained archive and a separate superseding nomination.
@@ -1197,11 +1197,11 @@ Reinspect the retained copy without Git or the source rehearsal directory:
 
 ```bash
 python -m examples.release_review_archive inspect \
-  docs/evidence/chimera-m4-review-b6b6878.zip
+  docs/evidence/chimera-m4-review-be1012e.zip
 ```
 
-Expected: candidate `b6b6878a3c4fdc700683508a19b5a5bc2e178671`, archive SHA-256
-`9122615…1646`, `packet_complete_for_m4_review`, and pending P3/P4/P5, M4/M5 and
+Expected: candidate `be1012e313aaa7a5429e910741410ff715163c49`, archive SHA-256
+`ae6d3f25…1aab5`, `packet_complete_for_m4_review`, and pending P3/P4/P5, M4/M5 and
 human authority.
 
 To materialize the already validated embedded M4 packet for the actual review, use a new
@@ -1209,8 +1209,8 @@ outside-checkout directory:
 
 ```bash
 python -B -m examples.release_review_archive inspect \
-  docs/evidence/chimera-m4-review-b6b6878.zip \
-  --extract-packet-to /tmp/chimera-m4-v4-packet
+  docs/evidence/chimera-m4-review-be1012e.zip \
+  --extract-packet-to /tmp/chimera-m4-v5-packet
 ```
 
 The command validates the complete retained archive and rehearsal before creating persistent
@@ -1229,10 +1229,10 @@ nominee with one read-only command:
 python -B -m examples.release_candidate_nomination inspect-retained
 ```
 
-Expected: v3 is reported as superseded, v4 candidate `b6b6878…178671` is reported as the
-current engineering nominee, both resolved v4 paths are shown, and P3/P4/P5, M4/M5 and human
-acceptance remain pending. The command validates both pairs completely before printing any
-lineage summary, requires both the v3 origin and explicit v4/current-candidate tail, rejects
+Expected: v3 and v4 are reported as superseded, v5 candidate `be1012e…163c49` is reported as the
+current engineering nominee, both resolved v5 paths are shown, and P3/P4/P5, M4/M5 and human
+acceptance remain pending. The command validates all three pairs completely before printing any
+lineage summary, requires both the v3 origin and explicit v5/current-candidate tail, rejects
 nonconsecutive version numbers, duplicate candidates or non-increasing nomination timestamps,
 and writes no retained input or persistent output. `-B` suppresses incidental Python
 bytecode caches. Exit 2 suppresses the current-nominee success statement.
@@ -1242,8 +1242,8 @@ single-pair read-only inspector:
 
 ```bash
 python -m examples.release_candidate_nomination inspect-archive \
-  docs/m4-candidate-nomination-v4.json \
-  --archive docs/evidence/chimera-m4-review-b6b6878.zip
+  docs/m4-candidate-nomination-v5.json \
+  --archive docs/evidence/chimera-m4-review-be1012e.zip
 ```
 
 This first performs the archive's bounded deterministic-ZIP and full rehearsal checks. It
@@ -1254,8 +1254,8 @@ and computed snapshot age. It also rechecks chronology and every pending-authori
 without a success summary. The command writes neither input and does not need the removed
 source rehearsal directory.
 
-Expected: `nominated_for_m4_review`, candidate `b6b6878…178671`, nomination SHA-256
-`2e3adb3d…517a9`, the matching receipt/packet SHA-256 values, the resolved input paths and the
+Expected: `nominated_for_m4_review`, candidate `be1012e…163c49`, nomination SHA-256
+`9eb093f2…9f62f`, the matching receipt/packet SHA-256 values, the resolved input paths and the
 explicit pending-authority statement. The single-pair command validates archive status and bytes
 internally but does not repeat the archive-only summary. Its embedded candidate readiness
 record remains 136/136 requirements. The later program head adds NOMINATE-008/009 and
@@ -1393,12 +1393,16 @@ proves local byte/digest agreement at inspection, not producer identity, trusted
 semantics, measurement authenticity or sponsor authority.
 
 The current corrected program record is
-[`docs/m4-candidate-nomination-v4.json`](m4-candidate-nomination-v4.json). It names exact
-candidate `b6b6878a3c4fdc700683508a19b5a5bc2e178671`, binds successful connected push run
-`44291039769` and PR-integration run `44291051452`, and matches the separately retained
-archive's receipt `d3ebb94…e80fd` and packet `28618c4…c1f3b`. The archive itself is 774,686
-bytes with SHA-256 `9122615…1646`. Its dated snapshot has four fixed/verified defects and zero
-declared release blockers. Every phase and human authority remains pending.
+[`docs/m4-candidate-nomination-v5.json`](m4-candidate-nomination-v5.json). It names exact
+candidate `be1012e313aaa7a5429e910741410ff715163c49`, binds successful connected push run
+`50478890157` and PR-integration run `50478894273` (tested merge `0904b7d…759a`), and matches
+the separately retained archive's receipt `aab4dd7…2592` and packet `9f58aba…7d49`. The archive
+is 805,036 bytes with SHA-256 `ae6d3f25…1aab5`. Its dated snapshot has six fixed/verified
+defects and zero declared release blockers. Every phase and human authority remains pending.
+
+The now-superseded v4 program record remains byte-for-byte unchanged at
+[`docs/m4-candidate-nomination-v4.json`](m4-candidate-nomination-v4.json), with its matching
+archive and four-defect historical snapshot.
 
 The now-superseded v3 program record is
 [`docs/m4-candidate-nomination-v3.json`](m4-candidate-nomination-v3.json). It names exact

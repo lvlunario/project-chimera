@@ -108,8 +108,8 @@ CANDIDATE_CHANGE_POLICY = (
     "supersedes it"
 )
 _FIRST_RETAINED_ARCHIVED_VERSION = 3
-_CURRENT_RETAINED_ARCHIVED_VERSION = 4
-_CURRENT_RETAINED_CANDIDATE = "b6b6878a3c4fdc700683508a19b5a5bc2e178671"
+_CURRENT_RETAINED_ARCHIVED_VERSION = 5
+_CURRENT_RETAINED_CANDIDATE = "be1012e313aaa7a5429e910741410ff715163c49"
 _RETAINED_ARCHIVED_PAIRS = (
     (
         3,
@@ -120,6 +120,11 @@ _RETAINED_ARCHIVED_PAIRS = (
         4,
         ROOT / "docs" / "m4-candidate-nomination-v4.json",
         ROOT / "docs" / "evidence" / "chimera-m4-review-b6b6878.zip",
+    ),
+    (
+        5,
+        ROOT / "docs" / "m4-candidate-nomination-v5.json",
+        ROOT / "docs" / "evidence" / "chimera-m4-review-be1012e.zip",
     ),
 )
 

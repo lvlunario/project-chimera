@@ -21,7 +21,7 @@ The 100-developer framing expresses ambition, not actual staffing or throughput.
 | P4 | Verification evidence | Requirement mapping, reproducible JSON/HTML reports, missing-evidence detection | In progress; canonical reports, deterministic handoff, missing-evidence control and exact-candidate preparation implemented; overdue gate disposition pending |
 | P5 | Operator product | API and accessible dashboard; end-to-end acceptance tests | In progress; API/dashboard, investigation views, handoff download, first-focus bypass/contextual run names, automated Chromium controls and operator worksheet implemented; manual-device, screen-reader and operator acceptance pending |
 | P6 | AI assistance | Provider adapter, bounded permissions, evaluation dataset and measured baseline comparison | Planned |
-| P7 | Release | Reproducible deployment, performance results, threat model, demo and operator guide | In progress; release controls implemented and candidate `b6b6878` retained in v4; M4 and M5 missed/pending, sponsor decision and release authority absent |
+| P7 | Release | Reproducible deployment, performance results, threat model, demo and operator guide | In progress; release controls implemented and candidate `be1012e` retained in v5; M4 and M5 missed/pending, sponsor decision and release authority absent |
 
 Prototype delivery target: December 12, 2026 (Asia/Manila). See [dated roadmap](ROADMAP.md).
 This supersedes the original undated plan. Dates are delivery targets; passing evidence and
@@ -45,14 +45,22 @@ AI assistance cannot decide that missing evidence is a passing verification.
 - Avoid paid infrastructure and live hardware operations until separately authorized.
 
 ## Next tasks
-Current direction, December 18: the October 17 M2 exact-candidate disposition is sixty-two
-days late. M3 missed its November 7 baseline and is forty-one days late because no Leo walkthrough,
+Current direction, December 21: the October 17 M2 exact-candidate disposition is sixty-five
+days late. M3 missed its November 7 baseline and is forty-four days late because no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not an engineering blocker and not implied acceptance. The
 [November 2 weekly review](reviews/2026-11-02.md) remains the 25–30 minute runbook, but its
 pinned SHA is historical. Record actual operator and accessibility observations for the
 bounded dashboard tracked in [issue #19](https://github.com/lvlunario/project-chimera/issues/19)
 before P5 acceptance; keep P3/P4/P5 pending.
+
+The separately retained v5 engineering record nominates exact commit
+`be1012e313aaa7a5429e910741410ff715163c49` for M4 review only. Its deterministic archive and
+hosted Test matrices incorporate the issue #51/#52 regular-file input corrections and the dated
+six-defect snapshot. v1-v4 remain immutable. This does not record sponsor observation or grant
+P3/P4/P5, D-004–006, M4, M5, merge, tag, release, deployment, certification or acceptance
+authority. The next highest-value action remains the prepared two-root M5 session beginning with
+actual pre-M4 observations; refresh connected defect state again at disposition time.
 
 M5 reached its December 12 baseline without the required sponsor observations, phase/M4
 dispositions or final response and is therefore missed/pending, not accepted. Issue #46 corrects
@@ -167,12 +175,10 @@ evidence without changing it or granting P3/P4/P5, M4/M5 or human acceptance.
 
 The current program-head readiness inventory covers 139 declared requirements across 23 groups,
 six guides with 53 required headings, six open fixed/verified defect issues and zero declared
-release blockers in its dated December 18 snapshot. Nominee `b6b6878` and its immutable v4 archive truthfully embed the preceding
-136/136 readiness inventory and November 18 four-defect snapshot; the later program head adds
-NOMINATE-008/009, REHEARSAL-006 and the current refresh and is not itself a new nominee. Its read-only lineage command
-validates both retained archive pairs before identifying v4 as current. Historical v3 remains unchanged
-with its 134/134 inventory and three-defect November 9 snapshot. The v4 snapshot was 84,625
-seconds old at nomination; age is arithmetic evidence, not trusted time or a freshness decision.
+release blockers in its dated December 18 snapshot. Nominee `be1012e` and its immutable v5
+archive embed that inventory and snapshot. Its read-only lineage command validates all three
+retained archive pairs before identifying v5 as current. Historical v3/v4 remain unchanged.
+Snapshot age is arithmetic evidence, not trusted time or a freshness decision.
 Refresh all defects again at the actual M4 disposition. Performance, threat-model, readiness,
 bounded packet and one-command
 rehearsal controls remain synthetic/local-prototype evidence; they do not prove physical-radio

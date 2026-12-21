@@ -94,8 +94,8 @@ class CiWorkflowTests(unittest.TestCase):
         workflow = WORKFLOW.read_text(encoding="utf-8")
         lineage = "run: python -B -m examples.release_candidate_nomination inspect-retained"
         materialize = "python -B -m examples.release_review_archive inspect"
-        archive = "docs/evidence/chimera-m4-review-b6b6878.zip"
-        destination = '--extract-packet-to "$RUNNER_TEMP/chimera-m4-v4-packet"'
+        archive = "docs/evidence/chimera-m4-review-be1012e.zip"
+        destination = '--extract-packet-to "$RUNNER_TEMP/chimera-m4-v5-packet"'
         clean_install = "run: scripts/verify_clean_install.sh"
 
         for expected in (lineage, materialize, archive, destination, clean_install):

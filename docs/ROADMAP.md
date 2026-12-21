@@ -8,10 +8,11 @@ remain unperformed. Original dates below are unchanged; M0's scope decision was 
 September 22, three days after its September 19 target. Downstream forecasts
 remain October 3/17, November 7/28 and December 12 with no baseline movement.
 
-## Status update — December 18, 2026
+## Status update — December 21, 2026
 
-The October 17 M2 baseline was missed by sixty-two days. M3 November 7 is **missed and red,
-forty-one days late**. The engineering vertical, acceptance-preparation workspace, read-only
+The October 17 M2 baseline was missed by sixty-five days. M3 November 7 is **missed and red,
+forty-four days late**. M4 is twenty-three days late and M5 is nine days late; all remain
+pending. The engineering vertical, acceptance-preparation workspace, read-only
 dashboard and evidence controls are implemented and verified, but no Leo walkthrough,
 manual-device/screen-reader observation or separate P3/P4/P5 disposition is recorded. This is
 a schedule slip, not a change to the original baseline. Recovery remains: freeze feature scope,
@@ -19,6 +20,12 @@ run the existing worksheet, record actual observations, disposition defects and 
 continue reversible release preparation without treating silence as approval. The December 12
 M5 target is now **missed/pending**: no sponsor observations or disposition were recorded by the
 target date, so no tag or release is authorized.
+
+Exact tested candidate `be1012e313aaa7a5429e910741410ff715163c49` is now separately retained
+as the v5 M4 engineering nominee with a deterministic archive and connected push/PR Test evidence.
+The PR evidence records the synthetic merge commit actually tested. This supersedes v4 as
+engineering evidence without changing v1-v4, performing a sponsor walkthrough or granting any
+phase, M4/M5, merge, tag, release, deployment, certification or acceptance authority.
 
 The program head now rejects FIFO, directory and device telemetry/fault-plan inputs from the
 opened descriptor before any bounded read or operator output. This verified issue #51 correction
@@ -228,9 +235,9 @@ identified the issue #51 non-regular-input blocking defect for candidate-aware c
 
 Candidate-bound changes still require a new candidate rehearsal, hosted evidence, retained
 archive and superseding nomination. Automation cannot substitute for human acceptance.
-All four retained nomination records are pinned by branch regression that validates canonical
-bytes, hosted-CI content identity, receipt/packet hashes and pending authority. The v3 and
-current v4 controls also portably reinspect their separately retained deterministic archives,
+All five retained nomination records are pinned by branch regression that validates canonical
+bytes, hosted-CI content identity, receipt/packet hashes and pending authority. The v3-v5
+controls also portably reinspect their separately retained deterministic archives,
 and the combined operator command checks each pair. This is an integrity guard, not a human
 gate decision.
 

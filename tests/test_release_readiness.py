@@ -24,8 +24,10 @@ class ReleaseReadinessTests(unittest.TestCase):
         )
         cls.tracked = release_readiness._tracked_repository_paths()
         cls.tracked.update({
+            "docs/evidence/chimera-m4-review-be1012e.zip",
             "docs/evidence/chimera-m4-review-b6b6878.zip",
             "docs/evidence/chimera-m4-review-9edce78.zip",
+            "docs/m4-candidate-nomination-v5.json",
             "docs/m4-candidate-nomination-v4.json",
             "docs/m4-candidate-nomination-v3.json",
             "docs/release-readiness-v1.json",
@@ -71,8 +73,12 @@ class ReleaseReadinessTests(unittest.TestCase):
         self.assertIn(
             "docs/evidence/chimera-m4-review-b6b6878.zip", evidence_paths
         )
+        self.assertIn(
+            "docs/evidence/chimera-m4-review-be1012e.zip", evidence_paths
+        )
         self.assertIn("docs/m4-candidate-nomination-v3.json", evidence_paths)
         self.assertIn("docs/m4-candidate-nomination-v4.json", evidence_paths)
+        self.assertIn("docs/m4-candidate-nomination-v5.json", evidence_paths)
         defects = {
             item["issue_number"]: item
             for item in self.document["defect_snapshot"]["open_defects"]

@@ -1,5 +1,22 @@
 # Architecture decision 0001: deterministic core first
 
+## Decision 0049: supersede evidence without rewriting history
+
+December 21, 2026. Engineering nomination only; no phase, gate, release or acceptance claim.
+
+Retain a separately named v5 nomination and deterministic archive for exact tested candidate
+`be1012e313aaa7a5429e910741410ff715163c49`. The record binds the successful push matrix to that
+commit and the PR matrix to its actual tested synthetic merge commit, while carrying the dated
+six-defect, zero-declared-blocker snapshot produced by the candidate. Append v5 to the read-only
+lineage and make CI materialize its packet; preserve every v1-v4 byte and keep the M5 sponsor
+decision record unchanged.
+
+This chooses explicit evidence succession over mutating a stale nominee. SHA-256 and commit IDs
+establish content agreement, not authorship, trusted time or risk acceptance. The CodeQL runs are
+supplemental; issue #39 remains an authenticated-alert-inventory gap, so no zero-alert or
+vulnerability-free claim is made. P3/P4/P5, D-004–006, M4, M5, merge, tag, release, deployment,
+certification and human acceptance remain pending or unauthorized.
+
 ## Decision 0048: close the workflow input gap before successor preparation
 
 December 18, 2026. Program-head reliability and release-inventory correction; no candidate,

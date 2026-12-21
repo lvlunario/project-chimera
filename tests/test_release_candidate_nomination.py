@@ -31,8 +31,10 @@ class ReleaseCandidateNominationTests(unittest.TestCase):
     def _validators(self):
         tracked = release_readiness._tracked_repository_paths()
         tracked.update({
+            "docs/evidence/chimera-m4-review-be1012e.zip",
             "docs/evidence/chimera-m4-review-b6b6878.zip",
             "docs/evidence/chimera-m4-review-9edce78.zip",
+            "docs/m4-candidate-nomination-v5.json",
             "docs/m4-candidate-nomination-v4.json",
             "docs/m4-candidate-nomination-v3.json",
             "examples/release_candidate_nomination.py",
@@ -820,15 +822,20 @@ class ReleaseCandidateNominationTests(unittest.TestCase):
 
         rendered = stdout.getvalue()
         self.assertEqual(0, result)
-        self.assertIn("retained-archived-nominations: 2", rendered)
+        self.assertIn("retained-archived-nominations: 3", rendered)
         self.assertIn(
             "superseded-engineering-nominee-v3: "
             "9edce78f8fc2b2033eefe78421c475a8cbc62ce0",
             rendered,
         )
         self.assertIn(
-            "current-engineering-nominee-v4: "
+            "superseded-engineering-nominee-v4: "
             "b6b6878a3c4fdc700683508a19b5a5bc2e178671",
+            rendered,
+        )
+        self.assertIn(
+            "current-engineering-nominee-v5: "
+            "be1012e313aaa7a5429e910741410ff715163c49",
             rendered,
         )
         self.assertIn("human acceptance remain pending", rendered)
@@ -1127,6 +1134,25 @@ class ReleaseCandidateNominationTests(unittest.TestCase):
             },
             expected_open_count=4,
         )
+        self._assert_retained_nomination(
+            name="m4-candidate-nomination-v5.json",
+            nomination_sha=(
+                "9eb093f2a462026887393b4ae24e41ec26ebe0ab55d8a3913ea38aea0e59f62f"
+            ),
+            candidate_sha="be1012e313aaa7a5429e910741410ff715163c49",
+            expected_evidence_sha=(
+                "0b02cc673357950b48da51de88170d9d0c7b47c462bdcbf3b0f0424a7321911b"
+            ),
+            receipt={
+                "byte_count": 6499,
+                "sha256": "aab4dd7485a932d52df895802b7a526aafcad6a917e631f7521004b55de72592",
+            },
+            packet={
+                "byte_count": 540105,
+                "sha256": "9f58aba1a83a37048fa44439d2be47ef1d4858df656c161896aae98d37d37d49",
+            },
+            expected_open_count=6,
+        )
 
     def _assert_retained_archive(
         self, *, archive_name, nomination_name, byte_count, archive_sha
@@ -1183,6 +1209,14 @@ class ReleaseCandidateNominationTests(unittest.TestCase):
             byte_count=774686,
             archive_sha=(
                 "9122615ca805bd735a2ae54a96412daebd4d642459f050763c5a5bf0798e1646"
+            ),
+        )
+        self._assert_retained_archive(
+            archive_name="chimera-m4-review-be1012e.zip",
+            nomination_name="m4-candidate-nomination-v5.json",
+            byte_count=805036,
+            archive_sha=(
+                "ae6d3f2591544a765255a44313a923d24d82ba876d4fa4ddef75592d6b81aab5"
             ),
         )
 

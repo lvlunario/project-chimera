@@ -79,13 +79,14 @@ The development branch includes:
   export, portable bounded inspection and validate-first materialization of only its embedded
   M4 packet into a new outside-checkout directory. CI validates but does not upload runner
   artifacts; the program explicitly retains the current nominee's vetted synthetic archive at
-  [docs/evidence/chimera-m4-review-b6b6878.zip](docs/evidence/chimera-m4-review-b6b6878.zip).
+  [docs/evidence/chimera-m4-review-be1012e.zip](docs/evidence/chimera-m4-review-be1012e.zip).
 - Versioned exact-SHA M4 engineering nominations: historical
-  [v1](docs/m4-candidate-nomination-v1.json), [v2](docs/m4-candidate-nomination-v2.json) and
-  [v3](docs/m4-candidate-nomination-v3.json) remain immutable, while exact tested candidate
-  `b6b6878a3c4fdc700683508a19b5a5bc2e178671` is retained in superseding
-  [v4](docs/m4-candidate-nomination-v4.json). All keep every phase and human decision pending;
-  branch regression pins every record and portably reinspects both retained archives.
+  [v1](docs/m4-candidate-nomination-v1.json), [v2](docs/m4-candidate-nomination-v2.json),
+  [v3](docs/m4-candidate-nomination-v3.json) and [v4](docs/m4-candidate-nomination-v4.json)
+  remain immutable, while exact tested candidate
+  `be1012e313aaa7a5429e910741410ff715163c49` is retained in superseding
+  [v5](docs/m4-candidate-nomination-v5.json). All keep every phase and human decision pending;
+  branch regression pins every record and portably reinspects all three retained archives.
 - A bounded fix for [issue #28](https://github.com/lvlunario/project-chimera/issues/28) that
   preserves namespaced string blockers in a coherent failed rehearsal; the corrected exact
   candidate passed fresh local and hosted evidence before its separate superseding nomination.
@@ -95,7 +96,7 @@ The development branch includes:
 - An installable Python package and CI on Python 3.11 and 3.12, with reviewed full-SHA
   checkout/setup pins whose exact upstream releases declare the Node 24 action runtime. Both
   hosted Python jobs enforce the complete normal and optimized regression suites and safely
-  materialize the exact retained v4 packet into runner-temporary storage after lineage inspection.
+  materialize the exact retained v5 packet into runner-temporary storage after lineage inspection.
 - A stabilization-only hosted wheel-build toolchain pinned to `packaging==26.4`,
   `setuptools==84.2.1` and `wheel==0.48.0`, without narrowing the package's public
   `setuptools>=77` build compatibility floor.
@@ -171,27 +172,26 @@ and the [December 18 workflow/readiness record](https://github.com/lvlunario/pro
 record scoped local, independent and hosted results. Do not infer a new
 candidate's status from an earlier successful run.
 
-**Acceptance state — December 18:** P0 scope (D-001–003) is approved by delegation.
+**Acceptance state — December 21:** P0 scope (D-001–003) is approved by delegation.
 P1 and P2 are conditionally accepted for continued development under the
 [delegated decision record](https://github.com/lvlunario/project-chimera/blob/magnum-opus/development/docs/reviews/2026-09-22-delegated-decisions.md). Leo's personal walkthroughs remain unperformed;
 final product validation remains open. P3/P4/P5 remain in progress; P7 release preparation
 now includes versioned performance, threat-model, readiness-inventory, bounded M4-packet,
 one-command preparation/reinspection, validate-first packet materialization and exact-SHA
 nomination controls. A combined read-only
-lineage inspector checks every retained nomination/archive pair before identifying v4 as the
+lineage inspector checks every retained nomination/archive pair before identifying v5 as the
 current engineering nominee, without its removed source directory.
 The later development head uses reviewed Node-24-native action pins and enforces normal and
 optimized full regressions, paired same-toolchain wheel byte checks and isolated installation in
-hosted Python 3.11/3.12 matrices; it does not replace the v4 nominee.
+hosted Python 3.11/3.12 matrices. Exact candidate `be1012e` passed those matrices, a clean
+detached rehearsal and portable archive inspection, and is separately retained in v5.
 The current program-head readiness inventory covers 139 requirements across 23 groups, six
 guides and six open fixed/verified defects with zero declared release blockers.
-Nominee `b6b6878` and its retained v4 archive truthfully embed the preceding 136/136 inventory,
-the dated four-defect November 18 snapshot and zero declared release blockers; the program
-head adds NOMINATE-008/009 and REHEARSAL-006 and is not a new nominee. Exact candidates `04606a4`, `594b03c` and
-`9edce78` remain truthful historical nomination evidence. Current candidate `b6b6878` passed
-its hosted matrices, fresh detached rehearsal and portable archive inspection and is
-separately retained in v4. No M4, M5 or acceptance is granted. The October 17 M2 exact-candidate
-disposition is sixty-two days late. M3 missed its November 7 baseline and is forty-one days late: the
+Nominee `be1012e` and its retained v5 archive truthfully embed the 139-requirement inventory,
+the dated six-defect December 18 snapshot and zero declared release blockers. Exact candidates
+`04606a4`, `594b03c`, `9edce78` and `b6b6878` remain truthful immutable historical nomination
+evidence. No M4, M5 or acceptance is granted. The October 17 M2 exact-candidate disposition is
+sixty-five days late. M3 missed its November 7 baseline and is forty-four days late: the
 engineering features and review inputs are verified, but
 no Leo walkthrough or P3/P4/P5 disposition is recorded. The November 2 packet is retained as a
 runbook, but its pinned candidate is historical; use the latest explicitly published full

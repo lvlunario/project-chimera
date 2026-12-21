@@ -8,6 +8,11 @@ close any phase, or change the [delivery dates](ROADMAP.md).
 
 Leo explicitly delegated time-critical phase decisions. The [delegated decision record](reviews/2026-09-22-delegated-decisions.md) is authoritative over historical pending statements below: **P0/D-001–003 approved; P1 and P2 approved with conditions for continued development**. The delegation period has ended, but those recorded decisions remain effective and are not reopened. Personal walkthroughs remain unperformed; future gates still require evidence. Final product acceptance remains separate.
 
+Current engineering input, December 21: v5 nominates exact commit `be1012e…163c49` for M4
+engineering review only. It preserves v1-v4 and does not record sponsor observation or grant
+P3/P4/P5, D-004–006, M4, M5, merge, tag, release, deployment, certification or acceptance
+authority. Use the two-root session control and record actual observations before disposition.
+
 ## Your responsibility
 
 **Verification:** review evidence that the implementation meets its documented requirements.

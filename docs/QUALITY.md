@@ -40,6 +40,12 @@ symlink-to-regular-file compatibility, and prove invalid CLI/operator input crea
 output. This is local denial-of-service hardening, not a general deadline or hostile-filesystem
 guarantee.
 
+The current retained engineering nominee is v5 candidate `be1012e…163c49`. Regression pins its
+3,616-byte canonical nomination (SHA-256 `9eb093f2…9f62f`) and 805,036-byte deterministic archive
+(SHA-256 `ae6d3f25…1aab5`), reinspects all v3-v5 archive pairs in chronological order and keeps
+every v1-v4 byte immutable. Connected Test evidence is content-bound offline; successful CodeQL
+runs remain supplemental while issue #39 prevents a complete or zero-alert inventory claim.
+
 ## Prototype acceptance checklist
 - New developer can run the documented demo within 30 minutes on the supported
   environment; record observed time and environment, not merely estimate it.
@@ -216,9 +222,9 @@ blank M4 script to remain unperformed. This does not alter the retained archive 
 
 This is a local transport control, not hosted storage. CI builds and inspects an archive in
 runner-temporary storage but does not upload or retain it. The current vetted synthetic-candidate
-copy is `docs/evidence/chimera-m4-review-b6b6878.zip`; regression pins its 774,686-byte identity
-and SHA-256 `9122615…1646`, invokes the portable inspector, and cross-checks its candidate,
-receipt, packet and pending authority against the v4 nomination. The v3 archive remains
+copy is `docs/evidence/chimera-m4-review-be1012e.zip`; regression pins its 805,036-byte identity
+and SHA-256 `ae6d3f25…1aab5`, invokes the portable inspector, and cross-checks its candidate,
+receipt, packet and pending authority against the v5 nomination. The v3/v4 archives remain
 separately retained and immutable as historical evidence. Each archive
 authenticates neither producer nor source, grants no phase/human authority, and cannot recreate
 the lost v2 rehearsal. Any candidate change still requires a fresh exact-candidate rehearsal,
